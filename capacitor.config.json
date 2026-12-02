@@ -1,0 +1,12 @@
+{
+  "appId": "com.deaddeal.game",
+  "appName": "Dead Deal",
+  "webDir": "www",
+  "backgroundColor": "#050404",
+  "android": {
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
