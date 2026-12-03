@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v5
         with:
@@ -20,6 +20,29 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Android SDK
+        run: |
+          set -e
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then
+            echo "preinstalled sdkmanager not found, downloading"
+            curl -sSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip
+            mkdir -p /tmp/clt "$SDK/cmdline-tools/latest"
+            unzip -q -o /tmp/clt.zip -d /tmp/clt
+            cp -r /tmp/clt/cmdline-tools/. "$SDK/cmdline-tools/latest/"
+          fi
+          chmod -R u+rwX "$SDK/cmdline-tools/latest"
+          chmod +x "$SM"
+          "$SM" --version
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+          "$SM" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
 
       - name: Verify files
         run: |
@@ -52,45 +75,11 @@ jobs:
           print("normalized")
           PY
 
-            - name: Android SDK
-        run: |
-          set -e
-          SDK="$HOME/android-sdk"
-          mkdir -p "$SDK/cmdline-tools"
-          SRC="/usr/local/lib/android/sdk/cmdline-tools/latest"
-          if [ -d "$SRC" ]; then
-            echo "copying preinstalled cmdline-tools"
-            rm -rf "$SDK/cmdline-tools/latest"
-            cp -r "$SRC" "$SDK/cmdline-tools/latest"
-          else
-            echo "downloading cmdline-tools"
-            curl -sSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip
-            rm -rf /tmp/clt && mkdir -p /tmp/clt
-            unzip -q -o /tmp/clt.zip -d /tmp/clt
-            rm -rf "$SDK/cmdline-tools/latest"
-            mkdir -p "$SDK/cmdline-tools/latest"
-            cp -r /tmp/clt/cmdline-tools/. "$SDK/cmdline-tools/latest/"
-          fi
-          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          chmod -R u+rwX "$SDK/cmdline-tools/latest"
-          chmod +x "$SM"
-          "$SM" --version
-          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
-          "$SM" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
-          "$SM" --sdk_root="$SDK" --list_installed || true
-
       - name: Install deps
         run: npm install
 
       - name: Create Android project
         run: npx cap add android
-
-      - name: Point Gradle to SDK
-        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
       - name: Copy native plugin
         run: |
