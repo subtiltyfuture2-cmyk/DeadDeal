@@ -731,7 +731,7 @@ let UID=1;const uid=()=>UID++;
 const IS_TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
 
-const SKEY='deaddeal_v15';
+const SKEY='deaddeal_v16';
 const DEF={unlocked:['one_up','two_up','shield','remove','return','card_3','card_5','destroy'],
  stats:{matches:0,wins:0,losses:0,rounds:0,draws:0,trumpsUsed:0,trumpsDestroyed:0,twentyones:0,bustWins:0,
   oppKilled:0,bestStreak:0,streak:0,cleanStreak:0,best21Streak:0,cur21Streak:0,survivalClear:0,survivalPlusClear:0,
@@ -1048,7 +1048,7 @@ const CUT_ORDER=[4,3,2,1,0];
 const FINGER_X=[.062,.043,.014,-.015,-.043];
 const VIEW={w:960,h:540,s:1,lw:960,lh:540};
 
-/* ═══ ПАУЗОУСТОЙЧИВЫЙ ПЛАНИРОВЩИК ═══ */
+/* ═══ ПЛАНИРОВЩИК ═══ */
 let timers=[],paused=false,taskSeq=1;
 function armTask(t){t.start=performance.now();
  t.nid=setTimeout(()=>{timers=timers.filter(x=>x!==t);try{t.fn();}catch(e){console.error(e);}},t.rem);}
@@ -1063,7 +1063,7 @@ function resumeTimers(){timers.forEach(t=>{if(!t.nid)armTask(t);});}
 const sp=ms=>ms/(SAVE.set.speed||1);
 const anyOverlay=()=>$$('.ov.on').length>0;
 
-/* ═══ РАЗМЕР ЭКРАНА ═══ */
+/* ═══ ЭКРАН ═══ */
 function viewSize(){
  const vv=window.visualViewport;
  let w=Math.round(vv&&vv.width?vv.width:(window.innerWidth||document.documentElement.clientWidth||960));
@@ -1811,7 +1811,6 @@ function takeSpecific(sd,v){ensureDeck();const i=S.deck.indexOf(v);if(i<0)return
  S.deck.splice(i,1);S[sd].cards.push({id:uid(),v,up:true});refreshBust(sd);return true;}
 function drawTop(sd){ensureDeck();if(!S.deck.length)return null;
  const v=S.deck.pop();S[sd].cards.push({id:uid(),v,up:true});refreshBust(sd);return v;}
-/* снятые карты ВОЗВРАЩАЮТСЯ В КОЛОДУ, а не в сброс */
 function popCard(sd){const i=lastUp(sd);if(i<0)return null;
  const c=S[sd].cards.splice(i,1)[0];S.deck.push(c.v);refreshBust(sd);return c.v;}
 function cardLocation(v,actor){ensureDeck();
@@ -1938,7 +1937,6 @@ function beginTurn(){
  S.busy=false;aiWatch=0;syncCards();renderAll();netPush();
  if(S.mode==='online')return;
  if(S.turn==='e'&&S.mode!=='duel')later(aiTurn,sp(420));}
-/* ход ВСЕГДА чередуется; воздержание не выводит игрока из очереди */
 function passTurn(from){
  if(!S||S.over)return;
  if(S.p.stood&&S.e.stood){resolveRound();return;}
@@ -2301,10 +2299,25 @@ function netRecv(o){
    const nx=$('#mmNext');if(nx)nx.remove();const ag=$('#mmAgain');if(ag)ag.remove();}
   if(!d.ovMatch)$('#ovMatch').classList.remove('on');
   return;}
+ if(o.t==='deny'&&S&&S.net==='guest'){toast('r','НЕЛЬЗЯ',o.msg||'действие отклонено');renderAll();return;}
  if(o.t==='act'&&S&&S.net==='host'){
-  if(S.turn!=='e'||S.over||S.busy||S.e.stood||revealing||revealQueue.length)return;
-  if(o.a==='draw'){if(!S.e.busted&&!S.e.drew)doDraw('e');}
-  else if(o.a==='stand')doStand('e');else if(o.a==='trump')doTrump('e',o.i);return;}
+  /* гость действует: проверяем только реальное право хода,
+     воздержание и перебор НЕ запрещают козыри */
+  if(S.turn!=='e'||S.over||S.busy||paused||revealing||revealQueue.length){
+   netSend({t:'deny',msg:'Подожди свой ход'});return;}
+  if(o.a==='draw'){
+   if(S.e.stood||S.e.busted||S.e.drew){netSend({t:'deny',msg:'Тянуть сейчас нельзя'});return;}
+   ensureDeck();
+   if(!S.deck.length){netSend({t:'deny',msg:'Колода пуста'});return;}
+   doDraw('e');return;}
+  if(o.a==='stand'){doStand('e');return;}
+  if(o.a==='trump'){
+   const i=o.i|0;const tr=S.e.trumps[i];
+   if(!tr){netSend({t:'deny',msg:'Козырь не найден'});return;}
+   if(S.e.blocked){netSend({t:'deny',msg:'Козыри заблокированы'});return;}
+   if(activeCount('e')>=MAXACTIVE){netSend({t:'deny',msg:'На столе пять постоянных'});return;}
+   doTrump('e',i);return;}
+  return;}
  if(o.t==='next'&&S&&S.net==='host'){o.dead?finishSegment():nextRound();return;}}
 function netClose(){try{if(NET.dc)NET.dc.close();}catch(e){}
  try{if(NET.pc)NET.pc.close();}catch(e){}try{if(NET.bc)NET.bc.close();}catch(e){}
@@ -2400,6 +2413,7 @@ function renderDrawer(){
  s.trumps.forEach((tr,i)=>{const t=T[tr.id],ok=!s.blocked&&activeCount(me)<MAXACTIVE;
   const el=document.createElement('button');
   el.className='tcard'+(ok?'':' dis')+(t.tier===3?' t3':'');
+  el.dataset.idx=String(i);
   el.innerHTML=`<div class="pz">${t.persist?'◆':'·'}</div><div class="g">${t.glyph}</div>
    <div class="n">${t.name}</div><div class="d">${t.desc}</div><div class="t">${CATN[t.cat]} · ${'★'.repeat(t.tier)}</div>`;
   el.onclick=()=>{if(!ok){sfx('burn');return;}
@@ -2720,7 +2734,6 @@ function tick(now){
  lastRender=now;
  const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  perfSample(interval);
- /* страховка: плашка перехода хода не может висеть вечно */
  if(bannerShownAt&&!paused&&(performance.now()-bannerShownAt)>6000)hideBannerVisual();
  camState.menu=lerp(camState.menu,camState.tMenu,1-Math.pow(.004,dt));
  camState.yaw=lerp(camState.yaw,camState.tYaw,1-Math.pow(.001,dt));
