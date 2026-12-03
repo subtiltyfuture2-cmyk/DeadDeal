@@ -21,8 +21,6 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v3
-
       - name: Verify files
         run: |
           echo "=== ROOT ==="; ls -la
@@ -56,14 +54,34 @@ jobs:
 
       - name: Android SDK
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+          set -e
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          mkdir -p "$SDK"
+          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SM" ]; then
+            echo "preinstalled sdkmanager not found, downloading"
+            curl -sSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip
+            mkdir -p /tmp/clt "$SDK/cmdline-tools/latest"
+            unzip -q -o /tmp/clt.zip -d /tmp/clt
+            cp -r /tmp/clt/cmdline-tools/. "$SDK/cmdline-tools/latest/"
+          fi
+          chmod +x "$SM"
+          yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
+          "$SM" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          "$SM" --sdk_root="$SDK" --list_installed || true
 
       - name: Install deps
         run: npm install
 
       - name: Create Android project
         run: npx cap add android
+
+      - name: Point Gradle to SDK
+        run: echo "sdk.dir=$ANDROID_HOME" > android/local.properties
 
       - name: Copy native plugin
         run: |
@@ -113,8 +131,9 @@ jobs:
           PY
 
       - name: App icon
+        continue-on-error: true
         run: |
-          python3 -m pip install --quiet pillow
+          python3 -m pip install --quiet --break-system-packages pillow 2>/dev/null || python3 -m pip install --quiet pillow
           python3 - <<'PY'
           import shutil
           from pathlib import Path
