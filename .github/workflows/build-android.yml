@@ -24,25 +24,31 @@ jobs:
       - name: Android SDK
         run: |
           set -e
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK="$HOME/android-sdk"
           mkdir -p "$SDK"
-          SM="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SM" ]; then
-            echo "preinstalled sdkmanager not found, downloading"
+          PRE="/usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$PRE" ]; then
+            SM="$PRE"
+            echo "using preinstalled sdkmanager (read-only)"
+          else
+            echo "downloading cmdline-tools"
+            CLT="$HOME/clt"
+            mkdir -p "$CLT"
             curl -sSL -o /tmp/clt.zip https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip
-            mkdir -p /tmp/clt "$SDK/cmdline-tools/latest"
+            rm -rf /tmp/clt && mkdir -p /tmp/clt
             unzip -q -o /tmp/clt.zip -d /tmp/clt
-            cp -r /tmp/clt/cmdline-tools/. "$SDK/cmdline-tools/latest/"
+            rm -rf "$CLT/latest" && mkdir -p "$CLT/latest"
+            cp -r /tmp/clt/cmdline-tools/. "$CLT/latest/"
+            chmod +x "$CLT/latest/bin/sdkmanager"
+            SM="$CLT/latest/bin/sdkmanager"
           fi
-          chmod -R u+rwX "$SDK/cmdline-tools/latest"
-          chmod +x "$SM"
           "$SM" --version
           yes | "$SM" --sdk_root="$SDK" --licenses > /dev/null 2>&1 || true
           "$SM" --sdk_root="$SDK" "platform-tools" "platforms;android-34" "build-tools;34.0.0"
           echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
-          echo "$SDK/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
           echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          ls -la "$SDK"
 
       - name: Verify files
         run: |
@@ -80,6 +86,11 @@ jobs:
 
       - name: Create Android project
         run: npx cap add android
+
+      - name: Point Gradle to SDK
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          cat android/local.properties
 
       - name: Copy native plugin
         run: |
