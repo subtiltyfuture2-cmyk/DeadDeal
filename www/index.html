@@ -169,7 +169,7 @@ html[data-cmp="1"] .mi .crt-shell{width:min(408px,96%)}
 .sum.foe .val{color:var(--bone)}
 .sum.foe{border-color:rgba(122,24,16,.34)}
 #sumM{left:7%;top:62%}
-#sumF{left:auto;right:7%;top:22%}
+#sumF{left:auto;right:7%;top:62%}
 
 #turn{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);z-index:19;pointer-events:none;font-family:var(--ui);font-weight:500;font-size:clamp(13px,2vw,21px);letter-spacing:.3em;padding:3px 18px;white-space:nowrap;border-top:1px solid rgba(107,64,34,.36);border-bottom:1px solid rgba(107,64,34,.36);background:rgba(5,4,4,.82);color:var(--lamp);text-shadow:0 1px 0 #000;animation:tf .35s;text-align:center}
 #turn.f{color:var(--blood-hot);border-color:rgba(122,24,16,.4)}
@@ -441,7 +441,7 @@ html[data-cmp="1"] .pb-num{width:78px;height:110px}
 html[data-cmp="1"] .pb-num b{font-size:52px}
 html[data-cmp="1"] .tb-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 html[data-cmp="1"] #sumM{left:4%;top:60%}
-html[data-cmp="1"] #sumF{right:4%;top:20%}
+html[data-cmp="1"] #sumF{right:4%;top:60%}
 html[data-short="1"] .crt-title{font-size:clamp(24px,4.6vw,36px)}
 html[data-short="1"] .crt-inner{padding:13px 16px}
 html[data-short="1"] .crt-row{padding:5px 9px}
@@ -466,7 +466,7 @@ html[data-short="1"] .pb-num{width:64px;height:90px}
 html[data-short="1"] .pb-num b{font-size:42px}
 html[data-short="1"] .sum .val{font-size:22px}
 html[data-short="1"] #sumM{top:56%}
-html[data-short="1"] #sumF{top:18%}
+html[data-short="1"] #sumF{top:56%}
 .rm *{animation-duration:.01ms!important;transition-duration:.06s!important}
 </style>
 </head>
@@ -540,6 +540,7 @@ html[data-short="1"] #sumF{top:18%}
             <button class="crt-row hot" data-go="pick"><span class="car">▸</span><span class="tx"><b>НОВАЯ ПАРТИЯ</b><i>один на один · пять пальцев</i></span></button>
             <button class="crt-row" data-go="survival"><span class="car">▸</span><span class="tx"><b>ВЫЖИВАНИЕ</b><i>пятеро · пальцы не отрастают</i></span></button>
             <button class="crt-row" data-go="survivalplus"><span class="car">▸</span><span class="tx"><b>ВЫЖИВАНИЕ+</b><i>десятеро · ток 1→10</i></span></button>
+            <button class="crt-row" data-go="endless"><span class="car">▸</span><span class="tx"><b>БЕСКОНЕЧНЫЙ</b><i>противники по кругу · пока не проиграешь</i></span></button>
             <button class="crt-row" data-go="net"><span class="car">▸</span><span class="tx"><b>С ДРУГОМ ПО СЕТИ</b><i>точка доступа Wi-Fi</i></span></button>
             <button class="crt-row" data-go="duel"><span class="car">▸</span><span class="tx"><b>ДВОЕ ЗА ОДНИМ ЭКРАНОМ</b><i>передавать по очереди</i></span></button>
             <button class="crt-row" data-go="collection"><span class="car">▸</span><span class="tx"><b>КОЛЛЕКЦИЯ</b><i><span id="mCN">0</span>/<span id="mCT">0</span> козырей открыто</i></span></button>
@@ -585,6 +586,20 @@ html[data-short="1"] #sumF{top:18%}
       <div class="note">Сила тока <b>не обнуляется</b> между противниками. Первый раунд — ставка 1. Ничья — без пытки. Десять — конец.</div></div></div>
   </div>
 
+  <div class="scr dim" id="endless">
+    <div class="sh"><button class="sbtn" data-go="menu">◂ НАЗАД</button><h2>БЕСКОНЕЧНЫЙ</h2><p>цепочка длится, пока ты не проиграешь</p></div>
+    <div class="sb"><div class="tvpanel"><div class="lad" id="enLad"></div>
+      <div class="grid" style="margin-top:16px">
+        <button class="pk fg" data-start="endless|fingers"><div class="k">НА ПАЛЬЦЫ</div>
+          <div class="d">Противники идут по кругу, пальцы не отрастают. Играешь, пока не лишиться всех пяти.</div>
+          <div class="m"><span class="tag b">5 ПАЛЬЦЕВ</span><span class="tag d">∞ ПРОТИВНИКОВ</span></div></button>
+        <button class="pk sk" data-start="endless|shock"><div class="k">ПОД ТОКОМ</div>
+          <div class="d">Сила тока растёт и не сбрасывается между противниками. Десять вольт — конец цепочки.</div>
+          <div class="m"><span class="tag c">ТОК 1→10</span><span class="tag d">∞ ПРОТИВНИКОВ</span></div></button>
+      </div>
+      <div class="note">Внешности противников повторяются по кругу. Все козыри открыты с самого начала.<br>Рекорд цепочки — число поверженных подряд — пишется в журнал.</div></div></div>
+  </div>
+
   <div class="scr dim" id="duel">
     <div class="sh"><button class="sbtn" data-go="menu">◂ НАЗАД</button><h2>ОДНО УСТРОЙСТВО</h2><p>передавайте по очереди</p></div>
     <div class="sb"><div class="tvpanel"><div class="grid">
@@ -604,7 +619,7 @@ html[data-short="1"] #sumF{top:18%}
         <ol><li>Один телефон раздаёт <b style="color:var(--phos)">точку доступа Wi-Fi</b>, второй подключается. Интернет не нужен.</li>
         <li>Хост жмёт «СОЗДАТЬ КОМНАТУ» и передаёт код другу любым способом.</li>
         <li>Друг вставляет код, получает ответный и присылает обратно.</li><li>Хост вставляет ответ — канал открыт.</li></ol>
-        <p style="color:var(--bone-dark)">Ходы строго по очереди, первый ход чередуется каждый раунд. Никаких сообщений о чужом счёте — только плашка «? + открытые».</p>
+        <p style="color:var(--bone-dark)">Ходы строго по очереди, первый ход чередуется каждый раунд. Никаких сообщений о чужом счёте — только плашка «? + открытые». В сетевом режиме доступны все козыри.</p>
         <p id="netCap" style="color:var(--warn)"></p>
         <div class="netrow"><label class="nstat" style="cursor:pointer"><input type="checkbox" id="netStun" style="accent-color:#3f6b3c"> <span>разрешить STUN</span></label></div></div>
       <div class="netbox"><h3>РОЛЬ</h3>
@@ -626,7 +641,7 @@ html[data-short="1"] #sumF{top:18%}
 
   <div class="scr dim" id="collection">
     <div class="sh"><button class="sbtn" data-go="menu">◂ НАЗАД</button><h2>КОЛЛЕКЦИЯ</h2><p id="colC">—</p></div>
-    <div class="sb"><div class="colnote"><b>◆ ПОСТОЯННЫЕ</b> лежат на столе до конца раунда — их не больше пяти. Пока на столе пять постоянных, нельзя сыграть ни один козырь. <b>· ОДНОРАЗОВЫЕ</b> срабатывают сразу. Любой сыгранный козырь снова открывает раунд, даже если оба воздержались.</div>
+    <div class="sb"><div class="colnote"><b>◆ ПОСТОЯННЫЕ</b> лежат на столе до конца раунда — их не больше пяти. Пока на столе пять постоянных, нельзя сыграть ни один козырь. <b>· ОДНОРАЗОВЫЕ</b> срабатывают сразу. Любой сыгранный козырь снова открывает раунд, даже если оба воздержались. В одиночных режимах раздаются только открытые; в дуэли и по сети — все.</div>
       <div class="cb"><button class="ft on" data-f="all">ВСЕ</button><button class="ft" data-f="open">В РАЗДАЧЕ</button><button class="ft" data-f="lock">ЗАКРЫТЫЕ</button><button class="ft" data-f="persist">ПОСТОЯННЫЕ</button><button class="ft" data-f="instant">ОДНОРАЗОВЫЕ</button><button class="ft" data-f="bet">СТАВКИ</button><button class="ft" data-f="hand">КАРТЫ</button><button class="ft" data-f="meta">КОЗЫРИ</button><button class="ft" data-f="rule">ПРАВИЛА</button></div>
       <div class="cg" id="colG"></div></div>
   </div>
@@ -668,7 +683,7 @@ html[data-short="1"] #sumF{top:18%}
     <div class="rules">
       <b>ЦЕЛЬ</b><ul><li>Набрать сумму ближе к 21. Карты 1–11, каждая уникальна, колода общая.</li></ul>
       <div class="hr"></div><b>РАУНД</b>
-      <div class="key">Каждый получает <b>две карты</b>: первая перевёрнута, вторая открыта. Первый ход чередуется каждый раунд. За один ход из колоды можно вытянуть <b>ровно одну карту</b> — дальше ход уходит сопернику. Ещё карту даёт только козырь, и он ход не тратит.</div>
+      <div class="key">Каждый получает <b>две карты</b>: первая перевёрнута, вторая открыта. Первый ход чередуется каждый раунд. За один ход из колоды можно вытянуть <b>ровно одну карту</b> — дальше ход уходит сопернику. Ещё карту даёт только козырь, и он ход не тратит. Каждая выдача карты из колоды <b>случайна</b>.</div>
       <div class="hr"></div><b>ВОЗДЕРЖАНИЕ НЕ ВЫВОДИТ ИЗ ИГРЫ</b>
       <div class="key">«ХВАТИТ» означает лишь то, что вы не тянете карты в этом круге. Ход всё равно вернётся к вам, пока соперник не воздержался следом: вы сможете сыграть козырь или воздержаться ещё раз. Перебор тоже не лишает хода — тянуть нельзя, но козыри и «ХВАТИТ» доступны.</div>
       <div class="hr"></div><b>КОНЕЦ РАУНДА</b>
@@ -678,12 +693,15 @@ html[data-short="1"] #sumF{top:18%}
       <div class="hr"></div><b>КТО ПЛАТИТ</b><ul><li>Перебрал — проиграл.</li><li>Перебрали оба — побеждает тот, чья сумма ближе к 21.</li><li>Равные суммы — ничья, никого не пытают.</li></ul>
       <div class="hr"></div><b>СТАВКА</b>
       <div class="key"><b>Пальцы:</b> пять на всю партию, проигрыш стоит столько пальцев, сколько ставка. <b>Ток:</b> сила 1→10, десять — смерть; проигрыш поднимает силу на величину ставки. <b>Shield опускает ставку до нуля</b> — пытки нет. В первом раунде ставка всегда 1.</div>
-      <div class="hr"></div><b>КОЗЫРИ</b><ul><li><b>Ровно шесть</b> стартовых козырей каждому в начале партии — не больше и не меньше. Выдаются случайно из открытых вами и <b>могут повторяться</b>. Каждый показывается отдельно с описанием.</li>
+      <div class="hr"></div><b>КОЗЫРИ</b><ul><li><b>Ровно шесть</b> стартовых козырей каждому в начале партии — не больше и не меньше. Выдаются случайно и <b>могут повторяться</b>. Каждый показывается отдельно с описанием.</li>
       <li>Начиная со второго раунда — по одному новому козырю в начале раунда, плюс шанс при вытягивании карты.</li>
+      <li>В одиночных режимах раздаются только <b>открытые</b> вами козыри. В дуэли и по сети — <b>все</b>.</li>
       <li><b>◆ Постоянные</b> лежат на столе; их не больше <b>пяти</b>, при пяти нельзя сыграть ничего.</li>
-      <li>Кнопка <b>СТОЛ</b> в верхней панели в любой момент показывает все сыгранные козыри обеих сторон с описаниями.</li>
-      <li>Козырь можно потратить, даже если он не сработает. Против перевёрнутой карты замена и возврат не действуют.</li>
-      <li>Карты, снятые козырями с поля, <b>возвращаются в колоду</b> и могут прийти снова.</li></ul>
+      <li><b>Destroy</b> сжигает последний козырь из руки противника и <b>отменяет эффект его последнего сыгранного козыря</b>. <b>Destroy+</b> и <b>Destroy++</b> отменяют эффекты <b>всех</b> его сыгранных козырей; Destroy++ дополнительно блокирует его козыри до конца раунда.</li>
+      <li>Карты, снятые козырями с поля или возвращённые отменой, уходят в колоду и могут прийти снова случайно.</li>
+      <li>Кнопка <b>СТОЛ</b> в верхней панели в любой момент показывает все сыгранные козыри обеих сторон с описаниями.</li></ul>
+      <div class="hr"></div><b>РЕЖИМЫ</b>
+      <div class="key"><b>Бесконечный</b> — как Выживание, но противники идут по кругу без конца: цепочка длится, пока ты не проиграешь. Урон и ток не сбрасываются между противниками.</div>
       <div class="hr"></div><b>УПРАВЛЕНИЕ</b><ul><li><b>Q</b> тянуть · <b>W</b> хватит · <b>E</b> инвентарь · <b>T</b> козыри на столе · <b>Пробел</b> следующий козырь · <b>Esc</b> закрыть.</li></ul>
     </div>
     <div class="oa"><button class="obtn p" id="rulesClose">ПОНЯТНО</button></div>
@@ -693,7 +711,7 @@ html[data-short="1"] #sumF{top:18%}
     <h2 class="d" style="text-align:center">КОЗЫРИ НА СТОЛЕ</h2>
     <div class="os" style="text-align:center" id="tbSub">—</div>
     <div id="tbBody"></div>
-    <div class="tb-note">◆ Постоянный козырь действует, пока лежит на столе. · Одноразовый уже сработал и лежит потухшим. Постоянных не может быть больше пяти — при пяти новые козыри играть нельзя.</div>
+    <div class="tb-note">◆ Постоянный козырь действует, пока лежит на столе. · Одноразовый уже сработал и лежит потухшим. Постоянных не может быть больше пяти — при пяти новые козыри играть нельзя. Destroy-козыри снимают эффекты противника вместе с его карточками со стола.</div>
     <div class="oa"><button class="obtn p" id="tbClose">ЗАКРЫТЬ</button></div>
   </div></div>
 
@@ -736,7 +754,8 @@ const DEF={unlocked:['one_up','two_up','shield','remove','return','card_3','card
  stats:{matches:0,wins:0,losses:0,rounds:0,draws:0,trumpsUsed:0,trumpsDestroyed:0,twentyones:0,bustWins:0,
   oppKilled:0,bestStreak:0,streak:0,cleanStreak:0,best21Streak:0,cur21Streak:0,survivalClear:0,survivalPlusClear:0,
   perfectSurvival:0,fingersLost:0,shocksTaken:0,duels:0,netMatches:0,netWins:0,perfectDraws:0,targetChanged:0,
-  stoodEarly:0,comebacks:0,busts:0,extraCards:0,probes:0,zeroSaves:0,burned:0,reopened:0,tableViews:0,bustTurns:0},
+  stoodEarly:0,comebacks:0,busts:0,extraCards:0,probes:0,zeroSaves:0,burned:0,reopened:0,tableViews:0,bustTurns:0,
+  endlessBest:0,endlessRuns:0},
  ach:{},perk:{tokens:0},
  set:{sound:1,music:1,dread:1,vol:72,speed:1,diff:1,sens:100,qual:1,perf:'a',fpsCap:0,fpsShow:0,
       uiAuto:1,uiScale:100,motion:0,reveal:1}};
@@ -780,15 +799,29 @@ def('exchange','Exchange','⇄','hand',2,false,'Одноразовый. Меня
  o=>{if(!hasUp(o)||!hasUp(other(o)))return'Не сработало: нужны открытые карты';
   const a=lastUp(o),b=lastUp(other(o));const t=S[o].cards[a];S[o].cards[a]=S[other(o)].cards[b];S[other(o)].cards[b]=t;
   refreshBust(o);refreshBust(other(o));return'Карты обменены';});
-def('destroy','Destroy','✖','meta',1,false,'Одноразовый. Сжигает последний козырь противника.',
- o=>{if(!S[other(o)].trumps.length)return'Не сработало: у соперника пусто';
-  const t=S[other(o)].trumps.pop();if(o==='p'){SAVE.stats.trumpsDestroyed++;save();}return`Сожжён ${T[t.id].name}`;});
-def('destroy_plus','Destroy+','✖✖','meta',2,true,'Постоянный. Сжигает ВСЕ козыри в руке противника.',
- o=>{const n=S[other(o)].trumps.length;if(!n)return'Не сработало: у соперника пусто';
-  S[other(o)].trumps=[];if(o==='p'){SAVE.stats.trumpsDestroyed+=n;save();}return`Сожжено: ${n}`;});
-def('destroy_pp','Destroy++','⛝','meta',3,true,'Постоянный. Сжигает все козыри противника и блокирует его козыри на ход.',
- o=>{const n=S[other(o)].trumps.length;S[other(o)].trumps=[];S[other(o)].blocked=true;
-  if(o==='p'){SAVE.stats.trumpsDestroyed+=n;save();}return`Сожжено ${n}, козыри заблокированы`;});
+def('destroy','Destroy','✖','meta',1,false,'Одноразовый. Сжигает последний козырь из руки противника и ОТМЕНЯЕТ эффект его последнего сыгранного козыря.',
+ o=>{const fo=other(o),parts=[];
+  if(S[fo].trumps.length){const t=S[fo].trumps.pop();parts.push(`сожжён ${T[t.id].name}`);
+   if(o==='p'){SAVE.stats.trumpsDestroyed++;save();}}
+  const c=cancelUsed(fo,1);
+  if(c.length)parts.push('отменён эффект: '+c.map(id=>T[id].name).join(', '));
+  if(!parts.length)return'Не сработало: у соперника нечего отменять';
+  return parts.join(' · ');});
+def('destroy_plus','Destroy+','✖✖','meta',2,true,'Постоянный. Сжигает ВСЕ козыри в руке противника и отменяет эффекты ВСЕХ его сыгранных козырей.',
+ o=>{const fo=other(o),parts=[];const n=S[fo].trumps.length;
+  if(n){S[fo].trumps=[];parts.push(`сожжено ${n}`);if(o==='p'){SAVE.stats.trumpsDestroyed+=n;save();}}
+  const c=cancelUsed(fo,Infinity);
+  if(c.length)parts.push('отменены эффекты: '+c.map(id=>T[id].name).join(', '));
+  if(!parts.length)return'Не сработало: у соперника нечего отменять';
+  return parts.join(' · ');});
+def('destroy_pp','Destroy++','⛝','meta',3,true,'Постоянный. Сжигает все козыри противника, отменяет эффекты всех его сыгранных козырей и блокирует его козыри до конца раунда.',
+ o=>{const fo=other(o),parts=[];const n=S[fo].trumps.length;
+  S[fo].trumps=[];S[fo].blocked=true;
+  if(n){parts.push(`сожжено ${n}`);if(o==='p'){SAVE.stats.trumpsDestroyed+=n;save();}}
+  const c=cancelUsed(fo,Infinity);
+  if(c.length)parts.push('отменены эффекты: '+c.map(id=>T[id].name).join(', '));
+  parts.push('козыри заблокированы');
+  return parts.join(' · ');});
 def('perfect_draw','Perfect Draw','★','hand',1,true,'Постоянный. Доп. карта: ровно дающая цель, иначе ближайшая снизу, иначе наименьшая.',
  o=>perfectFetch(o));
 def('perfect_draw_plus','Perfect Draw+','✦','hand',2,true,'Постоянный. Идеальная доп. карта, ставка противника +5.',
@@ -1755,9 +1788,9 @@ function syncUsed(){
    mat.emissiveIntensity=u.persist?.4:0;mat.color.setHex(u.persist?0xffffff:0x6a6455);});});}
 
 function unlockedPool(){const p=SAVE.unlocked.filter(id=>T[id]);return p.length?p:['one_up'];}
+/* в дуэли и по сети доступны ВСЕ козыри; разблокировка только для одиночных режимов */
 function poolFor(sd){
- if(S&&S.mode==='online'&&S.net==='host'&&sd==='e'&&NET.peerUnlocked&&NET.peerUnlocked.length){
-  const p=NET.peerUnlocked.filter(id=>T[id]);if(p.length)return p;}
+ if(S&&(S.mode==='online'||S.mode==='duel'))return TIDS.slice();
  return unlockedPool();}
 function gain(sd,n){const s=S[sd],allowed=poolFor(sd);
  for(let i=0;i<n;i++){if(s.trumps.length>=MAXINV)break;
@@ -1809,8 +1842,10 @@ function resetReveals(){
 function ensureDeck(){if(!S.deck.length&&S.discard.length){S.deck=shuffle(S.discard.slice());S.discard=[];}}
 function takeSpecific(sd,v){ensureDeck();const i=S.deck.indexOf(v);if(i<0)return false;
  S.deck.splice(i,1);S[sd].cards.push({id:uid(),v,up:true});refreshBust(sd);return true;}
+/* каждая выдача из колоды — полностью случайная */
 function drawTop(sd){ensureDeck();if(!S.deck.length)return null;
- const v=S.deck.pop();S[sd].cards.push({id:uid(),v,up:true});refreshBust(sd);return v;}
+ const i=ri(0,S.deck.length-1);const v=S.deck.splice(i,1)[0];
+ S[sd].cards.push({id:uid(),v,up:true});refreshBust(sd);return v;}
 function popCard(sd){const i=lastUp(sd);if(i<0)return null;
  const c=S[sd].cards.splice(i,1)[0];S.deck.push(c.v);refreshBust(sd);return c.v;}
 function cardLocation(v,actor){ensureDeck();
@@ -1860,14 +1895,70 @@ function perfectFetch(actor){
   probeDialog(r.v,'ИДЕАЛЬНОЙ КАРТЫ НЕТ',txt,where,cls);}
  return r.kind==='exact'?`Точно в цель: ${r.v}`:r.kind==='over'?`Наименьшая: ${r.v}`:`Ближайшая снизу: ${r.v}`;}
 
+/* ═══ ОТМЕНА ЭФФЕКТОВ (для Destroy) ═══ */
+function snapState(){
+ const cp=s=>({cards:s.cards.map(c=>({id:c.id,v:c.v,up:c.up})),bet:s.bet,
+  trumps:s.trumps.map(t=>({u:t.u,id:t.id})),blocked:s.blocked,harvest:s.harvest});
+ return {p:cp(S.p),e:cp(S.e),target:S.target};}
+function makeUndo(before){
+ const u={p:null,e:null,target:null};
+ ['p','e'].forEach(k=>{
+  const b=before[k],a=S[k],d={};
+  const bIds=new Set(b.cards.map(c=>c.id)),aIds=new Set(a.cards.map(c=>c.id));
+  const added=a.cards.filter(c=>!bIds.has(c.id));
+  const removed=b.cards.filter(c=>!aIds.has(c.id));
+  if(added.length||removed.length)d.cards={added:added.map(c=>({id:c.id,v:c.v,up:c.up})),removed:removed.map(c=>({id:c.id,v:c.v,up:c.up}))};
+  if(a.bet!==b.bet)d.bet=a.bet-b.bet;
+  const bU=new Set(b.trumps.map(t=>t.u)),aU=new Set(a.trumps.map(t=>t.u));
+  const tG=a.trumps.filter(t=>!bU.has(t.u));
+  const tL=b.trumps.filter(t=>!aU.has(t.u));
+  if(tG.length||tL.length)d.trumps={gained:tG.map(t=>({u:t.u,id:t.id})),lost:tL.map(t=>({u:t.u,id:t.id}))};
+  if(a.blocked!==b.blocked)d.blocked=b.blocked;
+  if(a.harvest!==b.harvest)d.harvest=b.harvest;
+  if(Object.keys(d).length)u[k]=d;
+ });
+ if(S.target!==before.target)u.target=before.target;
+ return u;}
+function applyUndo(u){
+ if(!u)return;
+ const pool=[];
+ ['p','e'].forEach(k=>{const d=u[k];if(!d||!d.cards)return;const s=S[k];
+  d.cards.added.forEach(c=>{const i=s.cards.findIndex(x=>x.id===c.id);
+   if(i>=0){s.cards.splice(i,1);pool.push(c.v);}});});
+ ['p','e'].forEach(k=>{const d=u[k];if(!d||!d.cards)return;const s=S[k];
+  d.cards.removed.forEach(c=>{
+   const pi=pool.indexOf(c.v);
+   if(pi>=0)pool.splice(pi,1);
+   else{const di=S.deck.indexOf(c.v);if(di>=0)S.deck.splice(di,1);}
+   s.cards.push({id:c.id,v:c.v,up:c.up});});});
+ pool.forEach(v=>S.deck.push(v));
+ ['p','e'].forEach(k=>{const d=u[k];if(!d)return;const s=S[k];
+  if(d.bet)s.bet=Math.max(0,s.bet-d.bet);
+  if(d.trumps){
+   d.trumps.gained.forEach(t=>{const i=s.trumps.findIndex(x=>x.u===t.u);if(i>=0)s.trumps.splice(i,1);});
+   d.trumps.lost.forEach(t=>{if(!s.trumps.some(x=>x.u===t.u))s.trumps.push({u:t.u,id:t.id});});}
+  if(d.blocked!==undefined)s.blocked=d.blocked;
+  if(d.harvest!==undefined)s.harvest=d.harvest;
+  refreshBust(k);});
+ if(u.target!==undefined&&u.target!==null)S.target=u.target;}
+function cancelUsed(fo,n){
+ const list=S[fo].used,out=[];
+ for(let i=list.length-1;i>=0&&out.length<n;i--){
+  const e=list[i];applyUndo(e.undo);list.splice(i,1);out.push(e.id);}
+ return out;}
+
 function mkSide(){return{cards:[],stood:false,busted:false,drew:false,bet:1,fingers:MAXF,shock:1,trumps:[],used:[],
  blocked:false,harvest:false,armorUsed:false,name:'—',cut:0,dealBatch:false};}
-function oppCfg(){return OPP[clamp(S.oppIdx,0,OPP.length-1)];}
+function oppAt(i){
+ if(S&&S.mode==='endless')return OPP[((i%OPP.length)+OPP.length)%OPP.length];
+ return OPP[clamp(i,0,OPP.length-1)];}
+function oppCfg(){return oppAt(S?S.oppIdx:0);}
 function baseBet(){const r=S.round;if(r===1)return 1;return clamp(1+Math.floor((r-1)/3),1,3);}
 function newMatch(mode,stake,oppIdx,netRole){
  clearTimers();closeDrawer();resetReveals();attClear();hideTurnBanner();
  $$('.ov').forEach(o=>o.classList.remove('on'));
- S={mode,stake,oppIdx:oppIdx||0,nOpp:mode==='survival'?5:mode==='survivalplus'?10:1,
+ S={mode,stake,oppIdx:oppIdx||0,
+    nOpp:mode==='endless'?Infinity:mode==='survival'?5:mode==='survivalplus'?10:1,
     round:0,target:21,deck:[],discard:[],p:mkSide(),e:mkSide(),turn:'p',
     view:netRole==='guest'?'e':'p',over:false,busy:true,dmgTaken:0,net:netRole||null};
  if(mode==='duel'){S.p.name='ИГРОК 1';S.e.name='ИГРОК 2';}
@@ -1988,9 +2079,10 @@ function doTrump(sd,idx){
  if(activeCount(sd)>=MAXACTIVE){if(sd===S.view)toast('r','СТОЛ ЗАПОЛНЕН','Пять постоянных козырей — больше нельзя');return false;}
  if(s.blocked){if(sd===S.view)toast('r','БЛОКИРОВКА','Козыри сожжены на этот ход');return false;}
  const t=T[tr.id];
+ const before=snapState();
  const foeWasStood=S[other(sd)].stood;
  s.trumps.splice(idx,1);const msg=t.run(sd);
- s.used.push({u:tr.u,id:tr.id,persist:t.persist});
+ s.used.push({u:tr.u,id:tr.id,persist:t.persist,undo:makeUndo(before)});
  S[sd].stood=false;S[other(sd)].stood=false;
  refreshBust(sd);refreshBust(other(sd));
  if(foeWasStood&&sd===S.view){SAVE.stats.reopened++;save();}
@@ -2161,7 +2253,7 @@ function showRound(pt,et,pb,eb,w,dmg,loser,shielded){
 function plural(n,a,b,c){const m=n%100;if(m>=11&&m<=14)return c;const k=n%10;return k===1?a:k>=2&&k<=4?b:c;}
 function finishSegment(){
  hideTurnBanner();S.over=true;renderAll();
- const duel=S.mode==='duel',net=S.mode==='online';
+ const duel=S.mode==='duel',net=S.mode==='online',endless=S.mode==='endless';
  const local=S.view,playerWon=isDead(other(local))&&!isDead(local);
  SAVE.stats.matches++;
  if(duel)SAVE.stats.duels++;
@@ -2171,23 +2263,28 @@ function finishSegment(){
    if(S.dmgTaken===0)SAVE.stats.cleanStreak++;else SAVE.stats.cleanStreak=0;
    if(lifeLeft(local)<=1)SAVE.stats.comebacks++;}
   else{SAVE.stats.losses++;SAVE.stats.streak=0;SAVE.stats.cleanStreak=0;}}
- const last=S.oppIdx>=S.nOpp-1;
+ if(endless){SAVE.stats.endlessRuns++;
+  SAVE.stats.endlessBest=Math.max(SAVE.stats.endlessBest||0,S.oppIdx);}
+ const last=endless?false:(S.oppIdx>=S.nOpp-1);
  if(!duel&&!net&&playerWon&&last){
   if(S.mode==='survival'){SAVE.stats.survivalClear++;if(S.dmgTaken===0)SAVE.stats.perfectSurvival++;}
   if(S.mode==='survivalplus')SAVE.stats.survivalPlusClear++;}
  save();const got=checkAch();
  let title,cls,sub;
  if(duel||net){title=playerWon?'ВЫ ПОБЕДИЛИ':'ВЫ ПРОИГРАЛИ';cls=playerWon?'w':'l';sub=net?'Канал закрыт.':'Дуэль окончена.';}
+ else if(endless&&!playerWon){title='ЦЕПОЧКА ОБОРВАЛАСЬ';cls='l';
+  sub=`Повержено противников: ${S.oppIdx}. Рекорд цепочки: ${Math.max(SAVE.stats.endlessBest||0,S.oppIdx)}.`;}
  else if(!playerWon){title='ВЫ ВЫБЫЛИ';cls='l';sub=S.stake==='shock'?'Сила тока достигла десяти.':'Пальцев не осталось.';}
  else if(last){title=S.mode==='survivalplus'?'ВЫЖИВАНИЕ+ ПРОЙДЕНО':'ВЫЖИВАНИЕ ПРОЙДЕНО';cls='w';sub='Вы обрели свободу.';}
+ else if(endless){title='ПРОТИВНИК ПОВЕРЖЕН';cls='w';sub=`${oppCfg().n} пал. Повержено в цепочке: ${S.oppIdx}. Она продолжается.`;}
  else{title='ПРОТИВНИК ПОВЕРЖЕН';cls='w';sub=`${oppCfg().n} больше не сядет за этот стол.`;}
  const rw=got.length?`<div class="rw"><b>ОТКРЫТО: ${got.map(c=>T[c]?T[c].name:'ЖЕТОН').join(' · ')}</b><span>Теперь они в раздаче</span></div>`:'';
- const next=(!duel&&!net&&playerWon&&!last)?OPP[S.oppIdx+1]:null;
+ const next=(!duel&&!net&&playerWon&&!last)?oppAt(S.oppIdx+1):null;
  $('#obMatch').innerHTML=`<h2 class="${cls}">${title}</h2><div class="os">${sub}</div>${rw}
   <div class="tal"><div class="me"><div class="v">${S.round}</div><div class="lb">РАУНДОВ</div></div>
   <div class="fo"><div class="v" style="color:${S.dmgTaken?'var(--blood-hot)':'var(--phos)'}">${S.dmgTaken}</div><div class="lb">УРОНА</div></div>
   <div class="me"><div class="v" style="color:var(--manila)">${S[local].trumps.length}</div><div class="lb">КОЗЫРЕЙ</div></div></div>
-  ${next?`<div class="os" style="margin:0">Дальше: <b style="color:var(--lamp)">${next.n}</b> — ${next.q}<br><span style="color:var(--blood-hot)">${S.stake==='shock'?'Сила тока не сбрасывается.':'Пальцы не отрастают.'}</span></div>`:''}
+  ${next?`<div class="os" style="margin:0">Дальше: <b style="color:var(--lamp)">${next.n}</b> — ${next.q}<br><span style="color:var(--blood-hot)">${endless?'Цепочка продолжается. Урон и ток не сбрасываются.':(S.stake==='shock'?'Сила тока не сбрасывается.':'Пальцы не отрастают.')}</span></div>`:''}
   <div class="oa">${next?'<button class="obtn p" id="mmNext">СЛЕДУЮЩИЙ ▸</button>':''}
    ${net?'':'<button class="obtn'+(next?'':' p')+'" id="mmAgain">'+(duel?'РЕВАНШ':'ЕЩЁ РАЗ')+'</button>'}
    <button class="obtn" id="mmMenu">В МЕНЮ</button></div>`;
@@ -2269,7 +2366,7 @@ function bindDC(dc){NET.dc=dc;
 function netSend(o){if(NET.local){if(NET.bc)NET.bc.postMessage(o);return;}
  if(NET.dc&&NET.dc.readyState==='open')NET.dc.send(JSON.stringify(o));}
 function serialize(){const cp=s=>({cards:s.cards,stood:s.stood,busted:s.busted,drew:s.drew,bet:s.bet,fingers:s.fingers,shock:s.shock,
-  trumps:s.trumps,used:s.used,blocked:s.blocked,harvest:s.harvest,name:s.name,cut:s.cut});
+  trumps:s.trumps,used:s.used.map(u=>({u:u.u,id:u.id,persist:u.persist})),blocked:s.blocked,harvest:s.harvest,name:s.name,cut:s.cut});
  return{round:S.round,target:S.target,deck:S.deck,discard:S.discard,p:cp(S.p),e:cp(S.e),turn:S.turn,
   over:S.over,busy:S.busy,stake:S.stake,seq:ROUND_SEQ,
   ovRound:$('#ovRound').classList.contains('on')?$('#obRound').innerHTML:null,
@@ -2301,8 +2398,6 @@ function netRecv(o){
   return;}
  if(o.t==='deny'&&S&&S.net==='guest'){toast('r','НЕЛЬЗЯ',o.msg||'действие отклонено');renderAll();return;}
  if(o.t==='act'&&S&&S.net==='host'){
-  /* гость действует: проверяем только реальное право хода,
-     воздержание и перебор НЕ запрещают козыри */
   if(S.turn!=='e'||S.over||S.busy||paused||revealing||revealQueue.length){
    netSend({t:'deny',msg:'Подожди свой ход'});return;}
   if(o.a==='draw'){
@@ -2377,7 +2472,9 @@ function renderAll(){
  if(!S)return;renderGauges();
  $('#hRound').textContent=S.round;$('#hTarget').textContent=S.target;
  $('#hMode').textContent=S.mode==='duel'?'ДУЭЛЬ':S.mode==='online'?'СЕТЬ':
-  S.mode==='survival'?'ВЫЖИВ. '+(S.oppIdx+1)+'/5':S.mode==='survivalplus'?'ВЫЖИВ.+ '+(S.oppIdx+1)+'/10':'ПАРТИЯ';
+  S.mode==='survival'?'ВЫЖИВ. '+(S.oppIdx+1)+'/5':
+  S.mode==='survivalplus'?'ВЫЖИВ.+ '+(S.oppIdx+1)+'/10':
+  S.mode==='endless'?'БЕСКОНЕЧНЫЙ '+(S.oppIdx+1):'ПАРТИЯ';
  syncControls();
  if($('#drawer').classList.contains('on'))renderDrawer();
  if($('#ovTable').classList.contains('on'))renderTablePanel();
@@ -2413,7 +2510,6 @@ function renderDrawer(){
  s.trumps.forEach((tr,i)=>{const t=T[tr.id],ok=!s.blocked&&activeCount(me)<MAXACTIVE;
   const el=document.createElement('button');
   el.className='tcard'+(ok?'':' dis')+(t.tier===3?' t3':'');
-  el.dataset.idx=String(i);
   el.innerHTML=`<div class="pz">${t.persist?'◆':'·'}</div><div class="g">${t.glyph}</div>
    <div class="n">${t.name}</div><div class="d">${t.desc}</div><div class="t">${CATN[t.cat]} · ${'★'.repeat(t.tier)}</div>`;
   el.onclick=()=>{if(!ok){sfx('burn');return;}
@@ -2458,6 +2554,7 @@ function goto(id){
  if(id==='pick')renderPick();
  if(id==='survival')renderLad($('#svLad'),5);
  if(id==='survivalplus')renderLad($('#spLad'),10);
+ if(id==='endless')renderLad($('#enLad'),10);
  if(id==='net')renderNetCap();
  if(id==='game'&&S){syncCards();renderAll();}}
 function renderNetCap(){
@@ -2523,7 +2620,7 @@ function renderStats(){
   ['','PERFECT DRAW',s.perfectDraws],['','ЦЕЛЬ ИЗМЕНЕНА',s.targetChanged],['','СПАСЁН НУЛЁМ',s.zeroSaves],
   ['r','ПЕРЕБОРОВ',s.busts],['c','РЕКОРД СЕРИИ',s.bestStreak],['r','ПАЛЬЦЕВ СРЕЗАНО',s.fingersLost],
   ['c','РАЗРЯДОВ',s.shocksTaken],['','ВЫЖИВАНИЕ',s.survivalClear],['r','ВЫЖИВАНИЕ+',s.survivalPlusClear],
-  ['c','ПО СЕТИ',s.netMatches],['','ДУЭЛЕЙ',s.duels],['v','ЖЕТОНОВ',SAVE.perk.tokens||0]];
+  ['c','БЕСКОНЕЧНЫЙ РЕКОРД',s.endlessBest||0],['c','ПО СЕТИ',s.netMatches],['','ДУЭЛЕЙ',s.duels],['v','ЖЕТОНОВ',SAVE.perk.tokens||0]];
  $('#stG').innerHTML=cells.map(([c,l,v])=>`<div class="st ${c}"><b>${v}</b><span>${l}</span></div>`).join('');
  $('#acL').innerHTML=ACH.map(a=>{const got=!!SAVE.ach[a.id],v=Math.min(SAVE.stats[a.k]||0,a.g);
   const rw=a.r==='perk'?'СЛУЧАЙНЫЙ КОЗЫРЬ':(T[a.r]?T[a.r].name:'—');
