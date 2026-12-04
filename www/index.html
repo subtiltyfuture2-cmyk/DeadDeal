@@ -199,8 +199,8 @@ html[data-cmp="1"] .mi .crt-shell{width:min(408px,96%)}
 
 #trumpFlash{position:absolute;inset:0;z-index:47;display:none;place-items:center;pointer-events:none}
 #trumpFlash.on{display:grid}
-.tfi{display:flex;flex-direction:column;align-items:center;gap:8px;animation:tfF var(--tfd,1020ms) linear forwards}
-@keyframes tfF{0%{opacity:0;transform:scale(.88)}10%{opacity:1;transform:scale(1)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
+.tfi{display:flex;flex-direction:column;align-items:center;gap:8px;animation:tfF var(--tfd,1400ms) linear forwards}
+@keyframes tfF{0%{opacity:0;transform:scale(.88)}9%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
 .tfwho{font-family:var(--mono);font-size:10px;letter-spacing:.3em;padding:4px 16px;background:rgba(5,4,4,.92);border:1px solid rgba(150,130,92,.45);color:var(--manila);text-shadow:0 0 12px rgba(150,130,92,.35)}
 .tfwho.foe{border-color:rgba(122,24,16,.55);color:#c08c82;text-shadow:0 0 12px rgba(168,50,38,.4)}
 .tfcard{border:1px solid var(--manila-dim);background:#0d0b07;line-height:0;box-shadow:0 18px 54px rgba(0,0,0,.92),0 0 30px rgba(200,147,79,.12)}
@@ -567,7 +567,7 @@ html[data-short="1"] .tfcard canvas{width:min(110px,20vw)}
             <button class="crt-chip" data-go="settings">НАСТРОЙКИ</button>
             <button class="crt-chip" id="mMute">ЗВУК: ВКЛ</button>
           </div>
-          <div class="crt-note">Он уже сидит за столом и тянет карты. Лампа качается.<br>Ровно шесть случайных козырей на старте — они могут повторяться.</div>
+          <div class="crt-note">Ставка в начале каждого раунда — единица. Выше её поднимают только козыри.<br>Шесть козырей на старте и по одному новому каждый следующий раунд.</div>
         </div>
         <div class="crt-fx bulge"></div><div class="crt-fx scan"></div><div class="crt-fx roll"></div><div class="crt-fx flick"></div>
       </div>
@@ -581,9 +581,9 @@ html[data-short="1"] .tfcard canvas{width:min(110px,20vw)}
     <div class="sb"><div class="tvpanel"><div class="grid">
       <button class="pk fg" data-start="classic|fingers"><div class="k">НА ПАЛЬЦЫ</div>
         <div class="d">Разжатая ладонь в зажиме, над каждым пальцем своя гильотина. Сколько пальцев поставлено — столько лезвий поднято. Shield опускает их до нуля.</div>
-        <div class="m"><span class="tag b">5 ПАЛЬЦЕВ</span><span class="tag a">СТАВКА 1→3</span></div></button>
+        <div class="m"><span class="tag b">5 ПАЛЬЦЕВ</span><span class="tag a">СТАВКА 1 + КОЗЫРИ</span></div></button>
       <button class="pk sk" data-start="classic|shock"><div class="k">ПОД ТОКОМ</div>
-        <div class="d">Сила тока от 1 до 10. Десять — смерть. Каждый проигрыш поднимает силу на величину ставки. Нулевая ставка не добавляет ничего.</div>
+        <div class="d">Сила тока от 1 до 10. Десять — смерть. Каждый проигрыш поднимает силу на величину ставки. Ставка в начале раунда всегда 1.</div>
         <div class="m"><span class="tag c">ТОК 1→10</span><span class="tag b">10 = СМЕРТЬ</span></div></button>
     </div><div class="sect">КТО СИДИТ НАПРОТИВ</div><div class="lad" id="pickLad"></div></div></div>
   </div>
@@ -592,14 +592,14 @@ html[data-short="1"] .tfcard canvas{width:min(110px,20vw)}
     <div class="sh"><button class="sbtn" data-go="menu">◂ НАЗАД</button><h2>ВЫЖИВАНИЕ</h2><p>пятеро · пять пальцев на всех</p></div>
     <div class="sb"><div class="tvpanel"><div class="lad" id="svLad"></div>
       <div class="oa"><button class="obtn p" data-start="survival|fingers">НАЧАТЬ ЗАБЕГ</button></div>
-      <div class="note">Пальцы <b>не отрастают</b> между противниками. В первом раунде ставка всегда 1. Ничья — без пытки.<br>Пройдёте всех — <b>Perfect Draw+</b>. Без урона — <b>Ultimate Draw</b>.</div></div></div>
+      <div class="note">Пальцы <b>не отрастают</b> между противниками. В начале каждого раунда ставка всегда 1. Ничья — без пытки.<br>Пройдёте всех — <b>Perfect Draw+</b>. Без урона — <b>Ultimate Draw</b>.</div></div></div>
   </div>
 
   <div class="scr dim" id="survivalplus">
     <div class="sh"><button class="sbtn" data-go="menu">◂ НАЗАД</button><h2>ВЫЖИВАНИЕ+</h2><p>десятеро · ток не сбрасывается</p></div>
     <div class="sb"><div class="tvpanel"><div class="lad" id="spLad"></div>
       <div class="oa"><button class="obtn p" data-start="survivalplus|shock">ВОЙТИ ПОД ТОК</button></div>
-      <div class="note">Сила тока <b>не обнуляется</b> между противниками. Первый раунд — ставка 1. Ничья — без пытки. Десять — конец.</div></div></div>
+      <div class="note">Сила тока <b>не обнуляется</b> между противниками, но ставка в начале каждого раунда всегда 1. Ничья — без пытки. Десять — конец.</div></div></div>
   </div>
 
   <div class="scr dim" id="endless">
@@ -700,23 +700,25 @@ html[data-short="1"] .tfcard canvas{width:min(110px,20vw)}
       <b>ЦЕЛЬ</b><ul><li>Набрать сумму ближе к 21. Карты 1–11, каждая уникальна, колода общая.</li></ul>
       <div class="hr"></div><b>РАУНД</b>
       <div class="key">Каждый получает <b>две карты</b>: первая перевёрнута, вторая открыта. Первый ход чередуется каждый раунд. За один ход из колоды можно вытянуть <b>ровно одну карту</b> — дальше ход уходит сопернику. Ещё карту даёт только козырь, и он ход не тратит. Каждая выдача карты из колоды <b>случайна</b>.</div>
+      <div class="hr"></div><b>КОГДА НЕЛЬЗЯ ТЯНУТЬ</b>
+      <div class="key">Кнопка «ТЯНУТЬ» гаснет только если сумма <b>достигла цели или превысила её</b>, если колода пуста, или если вы уже тянули карту в этом ходу. Воздержание <b>не запрещает</b> тянуть карту в следующий свой ход.</div>
       <div class="hr"></div><b>ВОЗДЕРЖАНИЕ НЕ ВЫВОДИТ ИЗ ИГРЫ</b>
-      <div class="key">«ХВАТИТ» означает лишь то, что вы не тянете карты в этом круге. Ход всё равно вернётся к вам, пока соперник не воздержался следом: вы сможете сыграть козырь или воздержаться ещё раз. Перебор тоже не лишает хода — тянуть нельзя, но козыри и «ХВАТИТ» доступны.</div>
+      <div class="key">«ХВАТИТ» означает лишь то, что вы не тянете карты в этом круге. Ход всё равно вернётся к вам, пока соперник не воздержался следом: вы сможете тянуть карту, сыграть козырь или воздержаться ещё раз.</div>
       <div class="hr"></div><b>КОНЕЦ РАУНДА</b>
       <div class="key">Раунд заканчивается <b>только когда оба воздержались подряд</b> и после этого никто не сыграл козырь. Любой сыгранный козырь снимает воздержание с обоих и открывает раунд заново. О переборе соперника никто не сообщает.</div>
       <div class="hr"></div><b>ПОКАЗ СЫГРАННОГО КОЗЫРЯ</b>
-      <div class="key">Когда кто-то играет козырь, карточка этого козыря с описанием на 1 секунду и 20 миллисекунд всплывает <b>только у соперника</b> — тот, кто сыграл, и так видит свой козырь в инвентаре. В дуэли за одним экраном карточка показывается всегда, потому что экран общий. Всё это время следующий козырь сыграть нельзя: не больше одного козыря в 1.02 секунды у каждого.</div>
+      <div class="key">Когда кто-то играет козырь, карточка этого козыря с описанием на <b>1400 мс</b> всплывает <b>только у соперника</b>. В дуэли за одним экраном карточка показывается всегда, потому что экран общий. Всё это время следующий козырь сыграть нельзя: не больше одного козыря в 1.4 секунды.</div>
       <div class="hr"></div><b>СЧЁТ</b>
       <div class="key">На экране только две плашки: <b>ваша сумма</b> и <b>? + сумма открытых карт противника</b>. Никаких всплывающих сообщений о ходе и счёте нет. Полные суммы открываются лишь при вскрытии в конце раунда.</div>
       <div class="hr"></div><b>КТО ПЛАТИТ</b><ul><li>Перебрал — проиграл.</li><li>Перебрали оба — побеждает тот, чья сумма ближе к 21.</li><li>Равные суммы — ничья, никого не пытают.</li></ul>
       <div class="hr"></div><b>СТАВКА</b>
-      <div class="key"><b>Пальцы:</b> пять на всю партию, проигрыш стоит столько пальцев, сколько ставка. <b>Ток:</b> сила 1→10, десять — смерть; проигрыш поднимает силу на величину ставки. <b>Shield опускает ставку до нуля</b> — пытки нет. В первом раунде ставка всегда 1.</div>
-      <div class="hr"></div><b>КОЗЫРИ</b><ul><li><b>Ровно шесть</b> стартовых козырей каждому в начале партии — не больше и не меньше. Выдаются случайно и <b>могут повторяться</b>. Каждый показывается отдельно с описанием.</li>
-      <li>Начиная со второго раунда — по одному новому козырю в начале раунда, плюс шанс при вытягивании карты.</li>
+      <div class="key"><b>В начале каждого раунда, в любом режиме, ставка обоих игроков равна 1.</b> Сама по себе она никогда не растёт — поднять или опустить её могут только козыри. <b>Пальцы:</b> пять на всю партию, проигрыш стоит столько пальцев, сколько ставка. <b>Ток:</b> сила 1→10, десять — смерть; проигрыш поднимает силу на величину ставки. <b>Shield опускает ставку до нуля</b> — пытки нет.</div>
+      <div class="hr"></div><b>КОЗЫРИ</b><ul><li><b>Ровно шесть</b> стартовых козырей каждому в начале партии. Выдаются случайно и <b>могут повторяться</b>.</li>
+      <li><b>Каждый новый раунд оба игрока получают по одному козырю</b> — со второго раунда и далее, плюс шанс при вытягивании карты.</li>
       <li>В одиночных режимах раздаются только <b>открытые</b> вами козыри. В дуэли и по сети — <b>все</b>.</li>
       <li><b>◆ Постоянные</b> лежат на столе; их не больше <b>пяти</b>, при пяти нельзя сыграть ничего.</li>
       <li><b>Destroy</b> сжигает последний козырь из руки противника и <b>отменяет эффект его последнего сыгранного козыря</b>. <b>Destroy+</b> и <b>Destroy++</b> отменяют эффекты <b>всех</b> его сыгранных козырей; Destroy++ дополнительно блокирует его козыри до конца раунда.</li>
-      <li>Карты, снятые козырями с поля или возвращённые отменой, уходят в колоду и могут прийти снова случайно.</li>
+      <li>Отмена возвращает всё как было: ставки, снятые и вытянутые карты, выданные козыри, цель раунда, обмены и блокировки.</li>
       <li>Кнопка <b>СТОЛ</b> в верхней панели в любой момент показывает все сыгранные козыри обеих сторон с описаниями.</li></ul>
       <div class="hr"></div><b>РЕЖИМЫ</b>
       <div class="key"><b>Бесконечный</b> — как Выживание, но противники идут по кругу без конца: цепочка длится, пока ты не проиграешь. Урон и ток не сбрасываются между противниками.</div>
@@ -786,7 +788,7 @@ function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 
 let S=null,ROUND_SEQ=0;
 const START_TRUMPS=6,TURN_PAUSE=1500;
-const TRUMP_FLASH=1020;
+const TRUMP_FLASH=1400;
 let trumpLocked=false,trumpFlashTimer=null;
 const MAXF=5,MAXSHOCK=10,MAXACTIVE=5,MAXINV=24;
 const other=s=>s==='p'?'e':'p';
@@ -909,7 +911,7 @@ const OPP=[
  {n:'КУКЛА',t:'Фарфоровая',f:'porcelain',eye:0x9a8cb0,skin:0xd0c6b2,cloth:0x1e1420,ai:{stand:17,risk:.35,iq:.78},ab:'read',q:'Точнее всех считает открытое.'},
  {n:'РЖАВЫЙ',t:'Железный',f:'metal',eye:0xc8934f,skin:0x5c554c,cloth:0x201b16,ai:{stand:16,risk:.42,iq:.68},ab:'armor',q:'Первый урон вдвое меньше.'},
  {n:'ТЕНЬ',t:'Безликая',f:'hood',eye:0x92aab8,skin:0x2a2822,cloth:0x0a090c,ai:{stand:17,risk:.38,iq:.80},ab:'steal',q:'Крадёт козырь при победе.'},
- {n:'МЯСНИК',t:'Огромный',f:'bulk',eye:0x94291f,skin:0x6c4c3a,cloth:0x26120e,ai:{stand:15,risk:.60,iq:.62},ab:'heavy',q:'Ставка растёт быстрее.'},
+ {n:'МЯСНИК',t:'Огромный',f:'bulk',eye:0x94291f,skin:0x6c4c3a,cloth:0x26120e,ai:{stand:15,risk:.60,iq:.62},ab:null,q:'Ему хватает и единицы.'},
  {n:'ХОЗЯИН',t:'Последний',f:'tophat',eye:0xe6c084,skin:0x9c8e7a,cloth:0x060606,ai:{stand:18,risk:.30,iq:.95},ab:'master',q:'Помнит весь сброс.'}];
 
 /* ═══ ЗВУК ═══ */
@@ -1689,7 +1691,7 @@ function attractTick(dt){
    if(oppG)oppG.pose.tilt=0;}}
  if(ATT.sweep>0){ATT.sweep-=dt;
   if(ATT.sweep<=0){ATT.cards.forEach(o=>{if(o.mesh.parent)o.mesh.parent.remove(o.mesh);});
-   ATT.cards=[];ATT.round++;ATT.bet=1+ri(0,2);ATT.next=ATT.t+.5;}}
+   ATT.cards=[];ATT.round++;ATT.bet=1;ATT.next=ATT.t+.5;}}
  else if(ATT.t>=ATT.next){
   const total=ATT.n.p+ATT.n.e;
   if(total>=7){
@@ -1858,7 +1860,7 @@ function resetReveals(){
  $('#reveal').classList.remove('on');$('#rvBar').classList.remove('run');
  if(revealMesh){scene.remove(revealMesh);revealMesh.material[2].dispose();revealMesh=null;}}
 
-/* ═══ ВСПЫШКА СЫГРАННОГО КОЗЫРЯ: видна ТОЛЬКО сопернику сыгравшего ═══ */
+/* ═══ ВСПЫШКА КОЗЫРЯ: только сопернику ═══ */
 function trumpPlayable(sd){
  if(!S)return false;
  return !S[sd].blocked&&!trumpLocked&&activeCount(sd)<MAXACTIVE;}
@@ -1947,7 +1949,8 @@ function perfectFetch(actor){
 /* ═══ ОТМЕНА ЭФФЕКТОВ ═══ */
 function snapState(){
  const cp=s=>({cards:s.cards.map(c=>({id:c.id,v:c.v,up:c.up})),bet:s.bet,
-  trumps:s.trumps.map(t=>({u:t.u,id:t.id})),blocked:s.blocked,harvest:s.harvest});
+  trumps:s.trumps.map(t=>({u:t.u,id:t.id})),used:s.used.slice(),
+  blocked:s.blocked,harvest:s.harvest});
  return {p:cp(S.p),e:cp(S.e),target:S.target};}
 function makeUndo(before){
  const u={p:null,e:null,target:null};
@@ -1962,6 +1965,7 @@ function makeUndo(before){
   const tG=a.trumps.filter(t=>!bU.has(t.u));
   const tL=b.trumps.filter(t=>!aU.has(t.u));
   if(tG.length||tL.length)d.trumps={gained:tG.map(t=>({u:t.u,id:t.id})),lost:tL.map(t=>({u:t.u,id:t.id}))};
+  if(a.used.length!==b.used.length||a.used.some((x,i)=>x!==b.used[i]))d.used=b.used.slice();
   if(a.blocked!==b.blocked)d.blocked=b.blocked;
   if(a.harvest!==b.harvest)d.harvest=b.harvest;
   if(Object.keys(d).length)u[k]=d;
@@ -1986,6 +1990,7 @@ function applyUndo(u){
   if(d.trumps){
    d.trumps.gained.forEach(t=>{const i=s.trumps.findIndex(x=>x.u===t.u);if(i>=0)s.trumps.splice(i,1);});
    d.trumps.lost.forEach(t=>{if(!s.trumps.some(x=>x.u===t.u))s.trumps.push({u:t.u,id:t.id});});}
+  if(d.used)s.used=d.used.slice();
   if(d.blocked!==undefined)s.blocked=d.blocked;
   if(d.harvest!==undefined)s.harvest=d.harvest;
   refreshBust(k);});
@@ -1993,7 +1998,10 @@ function applyUndo(u){
 function cancelUsed(fo,n){
  const list=S[fo].used,out=[];
  for(let i=list.length-1;i>=0&&out.length<n;i--){
-  const e=list[i];applyUndo(e.undo);list.splice(i,1);out.push(e.id);}
+  const e=list[i];
+  if(e.grantedU){const gi=S[fo].trumps.findIndex(x=>x.u===e.grantedU);
+   if(gi>=0)S[fo].trumps.splice(gi,1);}
+  applyUndo(e.undo);list.splice(i,1);out.push(e.id);}
  return out;}
 
 function mkSide(){return{cards:[],stood:false,busted:false,drew:false,bet:1,fingers:MAXF,shock:1,trumps:[],used:[],
@@ -2002,7 +2010,8 @@ function oppAt(i){
  if(S&&S.mode==='endless')return OPP[((i%OPP.length)+OPP.length)%OPP.length];
  return OPP[clamp(i,0,OPP.length-1)];}
 function oppCfg(){return oppAt(S?S.oppIdx:0);}
-function baseBet(){const r=S.round;if(r===1)return 1;return clamp(1+Math.floor((r-1)/3),1,3);}
+/* ставка в начале любого раунда всегда 1 — растёт только от козырей */
+function baseBet(){return 1;}
 function newMatch(mode,stake,oppIdx,netRole){
  clearTimers();closeDrawer();resetReveals();attClear();hideTurnBanner();hideTrumpFlash();
  $$('.ov').forEach(o=>o.classList.remove('on'));
@@ -2032,7 +2041,6 @@ function nextRound(){
  S.deck=shuffle([1,2,3,4,5,6,7,8,9,10,11]);S.discard=[];
  ['p','e'].forEach(k=>{const s=S[k];s.cards=[];s.stood=false;s.busted=false;s.drew=false;s.blocked=false;
   s.used=[];s.harvest=false;s.bet=baseBet();});
- if(S.mode!=='duel'&&S.mode!=='online'&&oppCfg().ab==='heavy'&&S.round>1)S.e.bet++;
  ['p','e'].forEach(k=>{S[k].cards.push({id:uid(),v:S.deck.pop(),up:false});
   S[k].cards.push({id:uid(),v:S.deck.pop(),up:true});});
  if(S.round>1){gain('p',1);gain('e',1);}
@@ -2096,14 +2104,13 @@ function canAct(){return !!S&&!S.over&&!S.busy&&!paused&&!revealing&&!revealQueu
  &&!$('#turnPass').classList.contains('on')&&myTurn();}
 function canDraw(){
  if(!canAct())return false;
- if(S[S.view].stood)return false;
- if(S[S.view].drew)return false;
  if(S[S.view].busted)return false;
+ if(S[S.view].drew)return false;
  return S.deck.length>0||S.discard.length>0;}
 function doDraw(sd){
- if(!S||S.over||S[sd].stood||S[sd].busted||S[sd].drew)return;
+ if(!S||S.over||S[sd].busted||S[sd].drew)return;
  ensureDeck();if(!S.deck.length){if(sd===S.view)toast('r','КОЛОДА ПУСТА','Только «хватит»');return;}
- S[sd].drew=true;
+ S[sd].drew=true;S[sd].stood=false;
  S.busy=true;closeDrawer();gesture(sd,'draw');renderAll();netPush();
  later(()=>{if(!S||S.over)return;
   drawTop(sd);sfx('deal');
@@ -2140,7 +2147,10 @@ function doTrump(sd,idx){
  if(sd===S.view){SAVE.stats.trumpsUsed++;if(failed)SAVE.stats.burned++;
   if(S[sd].busted){SAVE.stats.bustTurns++;save();}
   save();checkAch();}
- if(s.harvest&&tr.id!=='harvest'){s.harvest=false;gain(sd,1);}
+ if(s.harvest&&tr.id!=='harvest'){s.harvest=false;gain(sd,1);
+  const granted=s.trumps[s.trumps.length-1];
+  const he=s.used.find(x=>x.id==='harvest');
+  if(he&&granted)he.grantedU=granted.u;}
  gesture(sd,'trump');
  if(failed)sfx('burn');else if(tr.id==='shield'||tr.id==='shield_plus')sfx('shield');else sfx('trump');
  if(sd===S.view&&failed)toast('v',t.name.toUpperCase(),'Козырь сгорел — не сработал');
@@ -2163,8 +2173,8 @@ function aiTurn(){
   for(let k=0;k<plays;k++){if(!aiPlayTrump(iq))break;}
   syncCards();renderAll();
   later(()=>{if(!S||S.over)return;oppG.pose.tilt=0;
-   const wantDraw=!S.e.stood&&!S.e.busted&&!S.e.drew&&aiDecide(cfg,iq)==='draw';
-   if(wantDraw){gesture('e','draw');S.e.drew=true;
+   const wantDraw=!S.e.busted&&!S.e.drew&&aiDecide(cfg,iq)==='draw';
+   if(wantDraw){gesture('e','draw');S.e.drew=true;S.e.stood=false;
     later(()=>{if(!S||S.over)return;ensureDeck();
      if(!S.deck.length){doStand('e');return;}
      drawTop('e');sfx('deal');if(Math.random()<.26)gain('e',1);
@@ -2454,7 +2464,7 @@ function netRecv(o){
   if(S.turn!=='e'||S.over||S.busy||paused||revealing||revealQueue.length){
    netSend({t:'deny',msg:'Подожди свой ход'});return;}
   if(o.a==='draw'){
-   if(S.e.stood||S.e.busted||S.e.drew){netSend({t:'deny',msg:'Тянуть сейчас нельзя'});return;}
+   if(S.e.busted||S.e.drew){netSend({t:'deny',msg:'Тянуть сейчас нельзя'});return;}
    ensureDeck();
    if(!S.deck.length){netSend({t:'deny',msg:'Колода пуста'});return;}
    doDraw('e');return;}
@@ -2507,7 +2517,7 @@ function syncControls(){
  $('#bStand').disabled=!act;
  $('#bTrump').disabled=!act||trumpLocked||activeCount(S.view)>=MAXACTIVE||me.blocked;
  $('#bStand').classList.toggle('force',act&&!draw);
- $('#hDraw').textContent=me.stood?'вы воздержались':me.drew?'карта уже вытянута':(draw?'одна карта за ход':'тянуть нельзя');
+ $('#hDraw').textContent=me.drew?'карта уже вытянута':(draw?'одна карта за ход':'тянуть нельзя');
  $('#hStand').textContent=me.stood?'воздержаться снова':'воздержаться';
  $('#bTN').textContent=me.trumps.length;
  $('#hUsed').textContent=activeCount(S.view)+'/'+MAXACTIVE;
@@ -2522,10 +2532,8 @@ function syncControls(){
  else{tf.style.display='';const mine=myTurn();
   if(trumpLocked&&mine){tf.textContent='ВАШ ХОД';tf.className='';
    st.textContent='козырь показан столу · следующий через мгновение';}
-  else if(act&&me.stood){tf.textContent='ВАШ ХОД';tf.className='';
-   st.textContent='вы воздержались · козыри или воздержаться снова';}
   else if(act&&!draw){tf.textContent='ВАШ ХОД';tf.className='';
-   st.textContent='тянуть нельзя · воздержитесь или играйте козырь';}
+   st.textContent=me.busted?'цель достигнута · козыри или воздержание':'карта уже взята · козыри или воздержание';}
   else{tf.textContent=mine?'ВАШ ХОД':'ХОД ПРОТИВНИКА';tf.className=mine?'':'f';
    st.textContent=mine?(me.bet===0?'ставка ноль · пытки не будет':'одна карта или воздержание'):'ждите';}}}
 function renderAll(){
@@ -2856,7 +2864,7 @@ document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTouchEnd<=3
 
 function makeGrain(){const s=96,c=document.createElement('canvas');c.width=c.height=s;
  const g=c.getContext('2d'),d=g.createImageData(s,s);
- for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=28;}
+ for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=28;}
  g.putImageData(d,0,0);grainTile=c;}
 function drawGrain(){if(SAVE.set.qual===0){gc.style.display='none';return;}
  gc.style.display='';
