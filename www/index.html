@@ -197,6 +197,16 @@ html[data-cmp="1"] .mi .crt-shell{width:min(408px,96%)}
 #turnPass.on .tp-bar u{animation:tpRun var(--tpdur,1780ms) linear forwards}
 @keyframes tpRun{from{width:0}to{width:100%}}
 
+/* ══ ВСПЫШКА СЫГРАННОГО КОЗЫРЯ ══ */
+#trumpFlash{position:absolute;inset:0;z-index:47;display:none;place-items:center;pointer-events:none}
+#trumpFlash.on{display:grid}
+.tfi{display:flex;flex-direction:column;align-items:center;gap:8px;animation:tfF var(--tfd,1020ms) linear forwards}
+@keyframes tfF{0%{opacity:0;transform:scale(.88)}10%{opacity:1;transform:scale(1)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.03)}}
+.tfwho{font-family:var(--mono);font-size:10px;letter-spacing:.3em;padding:4px 16px;background:rgba(5,4,4,.92);border:1px solid rgba(150,130,92,.45);color:var(--manila);text-shadow:0 0 12px rgba(150,130,92,.35)}
+.tfwho.foe{border-color:rgba(122,24,16,.55);color:#c08c82;text-shadow:0 0 12px rgba(168,50,38,.4)}
+.tfcard{border:1px solid var(--manila-dim);background:#0d0b07;line-height:0;box-shadow:0 18px 54px rgba(0,0,0,.92),0 0 30px rgba(200,147,79,.12)}
+.tfcard canvas{width:min(150px,26vw);height:auto;display:block}
+
 .acts{margin-top:auto;padding:9px 10px 12px;display:flex;gap:7px;justify-content:center;flex-wrap:wrap;background:linear-gradient(0deg,rgba(5,4,4,.99),rgba(5,4,4,.66) 64%,transparent)}
 .act{position:relative;min-width:124px;padding:10px 17px;border:1px solid var(--rust-dim);background:linear-gradient(180deg,#221a11,#100c07);font-family:var(--ui);font-weight:500;font-size:18px;letter-spacing:.18em;color:var(--bone-dim);transition:.13s;box-shadow:0 3px 0 #060504,inset 0 1px 0 rgba(200,147,79,.08)}
 .act:hover:not(:disabled){transform:translateY(-2px);border-color:var(--lamp-dim);color:var(--lamp-hot);box-shadow:0 5px 0 #060504,0 9px 18px rgba(0,0,0,.7)}
@@ -442,6 +452,7 @@ html[data-cmp="1"] .pb-num b{font-size:52px}
 html[data-cmp="1"] .tb-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 html[data-cmp="1"] #sumM{left:4%;top:60%}
 html[data-cmp="1"] #sumF{right:4%;top:60%}
+html[data-cmp="1"] .tfcard canvas{width:min(120px,22vw)}
 html[data-short="1"] .crt-title{font-size:clamp(24px,4.6vw,36px)}
 html[data-short="1"] .crt-inner{padding:13px 16px}
 html[data-short="1"] .crt-row{padding:5px 9px}
@@ -467,6 +478,7 @@ html[data-short="1"] .pb-num b{font-size:42px}
 html[data-short="1"] .sum .val{font-size:22px}
 html[data-short="1"] #sumM{top:56%}
 html[data-short="1"] #sumF{top:56%}
+html[data-short="1"] .tfcard canvas{width:min(110px,20vw)}
 .rm *{animation-duration:.01ms!important;transition-duration:.06s!important}
 </style>
 </head>
@@ -484,6 +496,11 @@ html[data-short="1"] #sumF{top:56%}
     <div class="tp-lbl">ХОД ПЕРЕХОДИТ</div>
     <div class="tp-name">—</div>
     <div class="tp-bar"><u></u></div>
+  </div></div>
+
+  <div id="trumpFlash"><div class="tfi">
+    <div class="tfwho" id="tfWho">—</div>
+    <div class="tfcard" id="tfCard"></div>
   </div></div>
 
   <div id="hud">
@@ -591,7 +608,7 @@ html[data-short="1"] #sumF{top:56%}
     <div class="sb"><div class="tvpanel"><div class="lad" id="enLad"></div>
       <div class="grid" style="margin-top:16px">
         <button class="pk fg" data-start="endless|fingers"><div class="k">НА ПАЛЬЦЫ</div>
-          <div class="d">Противники идут по кругу, пальцы не отрастают. Играешь, пока не лишиться всех пяти.</div>
+          <div class="d">Противники идут по кругу, пальцы не отрастают. Играешь, пока не лишишься всех пяти.</div>
           <div class="m"><span class="tag b">5 ПАЛЬЦЕВ</span><span class="tag d">∞ ПРОТИВНИКОВ</span></div></button>
         <button class="pk sk" data-start="endless|shock"><div class="k">ПОД ТОКОМ</div>
           <div class="d">Сила тока растёт и не сбрасывается между противниками. Десять вольт — конец цепочки.</div>
@@ -688,6 +705,8 @@ html[data-short="1"] #sumF{top:56%}
       <div class="key">«ХВАТИТ» означает лишь то, что вы не тянете карты в этом круге. Ход всё равно вернётся к вам, пока соперник не воздержался следом: вы сможете сыграть козырь или воздержаться ещё раз. Перебор тоже не лишает хода — тянуть нельзя, но козыри и «ХВАТИТ» доступны.</div>
       <div class="hr"></div><b>КОНЕЦ РАУНДА</b>
       <div class="key">Раунд заканчивается <b>только когда оба воздержались подряд</b> и после этого никто не сыграл козырь. Любой сыгранный козырь снимает воздержание с обоих и открывает раунд заново. О переборе соперника никто не сообщает.</div>
+      <div class="hr"></div><b>ПОКАЗ СЫГРАННОГО КОЗЫРЯ</b>
+      <div class="key">Когда кто-либо играет козырь, на <b>обоих</b> экранах на 1 секунду и 20 миллисекунд всплывает карточка этого козыря с его описанием и именем сыгравшего. Всё это время следующий козырь сыграть нельзя — не больше одного козыря в 1.02 секунды.</div>
       <div class="hr"></div><b>СЧЁТ</b>
       <div class="key">На экране только две плашки: <b>ваша сумма</b> и <b>? + сумма открытых карт противника</b>. Никаких всплывающих сообщений о ходе и счёте нет. Полные суммы открываются лишь при вскрытии в конце раунда.</div>
       <div class="hr"></div><b>КТО ПЛАТИТ</b><ul><li>Перебрал — проиграл.</li><li>Перебрали оба — побеждает тот, чья сумма ближе к 21.</li><li>Равные суммы — ничья, никого не пытают.</li></ul>
@@ -768,6 +787,8 @@ function save(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 
 let S=null,ROUND_SEQ=0;
 const START_TRUMPS=6,TURN_PAUSE=1500;
+const TRUMP_FLASH=1020;
+let trumpLocked=false,trumpFlashTimer=null;
 const MAXF=5,MAXSHOCK=10,MAXACTIVE=5,MAXINV=24;
 const other=s=>s==='p'?'e':'p';
 const tot=sd=>S[sd].cards.reduce((a,c)=>a+c.v,0);
@@ -1788,7 +1809,6 @@ function syncUsed(){
    mat.emissiveIntensity=u.persist?.4:0;mat.color.setHex(u.persist?0xffffff:0x6a6455);});});}
 
 function unlockedPool(){const p=SAVE.unlocked.filter(id=>T[id]);return p.length?p:['one_up'];}
-/* в дуэли и по сети доступны ВСЕ козыри; разблокировка только для одиночных режимов */
 function poolFor(sd){
  if(S&&(S.mode==='online'||S.mode==='duel'))return TIDS.slice();
  return unlockedPool();}
@@ -1839,10 +1859,32 @@ function resetReveals(){
  $('#reveal').classList.remove('on');$('#rvBar').classList.remove('run');
  if(revealMesh){scene.remove(revealMesh);revealMesh.material[2].dispose();revealMesh=null;}}
 
+/* ═══ ВСПЫШКА СЫГРАННОГО КОЗЫРЯ ═══ */
+function showTrumpFlash(id,sd){
+ if(!S||!T[id])return;
+ const el=$('#trumpFlash');if(!el)return;
+ const mine=sd===S.view;
+ const nm=(S.mode==='duel'||S.mode==='online')?S[sd].name:(mine?'ВЫ':'ПРОТИВНИК');
+ const who=$('#tfWho');
+ who.textContent=nm+' СЫГРАЛ КОЗЫРЬ';
+ who.classList.toggle('foe',!mine);
+ const card=$('#tfCard');card.innerHTML='';
+ card.appendChild(trumpTexture(id).image);
+ el.classList.remove('on');void el.offsetWidth;
+ el.style.setProperty('--tfd',TRUMP_FLASH+'ms');
+ el.classList.add('on');
+ trumpLocked=true;
+ cancelLater(trumpFlashTimer);
+ trumpFlashTimer=later(hideTrumpFlash,TRUMP_FLASH);
+ syncControls();}
+function hideTrumpFlash(){
+ trumpLocked=false;trumpFlashTimer=null;
+ const el=$('#trumpFlash');if(el)el.classList.remove('on');
+ if(S)syncControls();}
+
 function ensureDeck(){if(!S.deck.length&&S.discard.length){S.deck=shuffle(S.discard.slice());S.discard=[];}}
 function takeSpecific(sd,v){ensureDeck();const i=S.deck.indexOf(v);if(i<0)return false;
  S.deck.splice(i,1);S[sd].cards.push({id:uid(),v,up:true});refreshBust(sd);return true;}
-/* каждая выдача из колоды — полностью случайная */
 function drawTop(sd){ensureDeck();if(!S.deck.length)return null;
  const i=ri(0,S.deck.length-1);const v=S.deck.splice(i,1)[0];
  S[sd].cards.push({id:uid(),v,up:true});refreshBust(sd);return v;}
@@ -1895,7 +1937,7 @@ function perfectFetch(actor){
   probeDialog(r.v,'ИДЕАЛЬНОЙ КАРТЫ НЕТ',txt,where,cls);}
  return r.kind==='exact'?`Точно в цель: ${r.v}`:r.kind==='over'?`Наименьшая: ${r.v}`:`Ближайшая снизу: ${r.v}`;}
 
-/* ═══ ОТМЕНА ЭФФЕКТОВ (для Destroy) ═══ */
+/* ═══ ОТМЕНА ЭФФЕКТОВ ═══ */
 function snapState(){
  const cp=s=>({cards:s.cards.map(c=>({id:c.id,v:c.v,up:c.up})),bet:s.bet,
   trumps:s.trumps.map(t=>({u:t.u,id:t.id})),blocked:s.blocked,harvest:s.harvest});
@@ -1955,7 +1997,7 @@ function oppAt(i){
 function oppCfg(){return oppAt(S?S.oppIdx:0);}
 function baseBet(){const r=S.round;if(r===1)return 1;return clamp(1+Math.floor((r-1)/3),1,3);}
 function newMatch(mode,stake,oppIdx,netRole){
- clearTimers();closeDrawer();resetReveals();attClear();hideTurnBanner();
+ clearTimers();closeDrawer();resetReveals();attClear();hideTurnBanner();hideTrumpFlash();
  $$('.ov').forEach(o=>o.classList.remove('on'));
  S={mode,stake,oppIdx:oppIdx||0,
     nOpp:mode==='endless'?Infinity:mode==='survival'?5:mode==='survivalplus'?10:1,
@@ -2076,6 +2118,7 @@ function doStand(sd){
   renderAll();netPush();later(()=>passTurn(sd),sp(420));},sp(380));}
 function doTrump(sd,idx){
  const s=S[sd],tr=s.trumps[idx];if(!tr)return false;
+ if(trumpLocked)return false;
  if(activeCount(sd)>=MAXACTIVE){if(sd===S.view)toast('r','СТОЛ ЗАПОЛНЕН','Пять постоянных козырей — больше нельзя');return false;}
  if(s.blocked){if(sd===S.view)toast('r','БЛОКИРОВКА','Козыри сожжены на этот ход');return false;}
  const t=T[tr.id];
@@ -2096,6 +2139,8 @@ function doTrump(sd,idx){
  if(sd===S.view&&failed)toast('v',t.name.toUpperCase(),'Козырь сгорел — не сработал');
  emit(0,.16,-.10,14,0x96825c,1.2,.6);
  pulseTableBtn();
+ showTrumpFlash(tr.id,sd);
+ if(S.mode==='online'&&S.net==='host')netSend({t:'tf',id:tr.id,sd});
  syncCards();renderAll();netPush();
  return true;}
 function pulseTableBtn(){const b=$('#bTable');b.classList.remove('hot');void b.offsetWidth;b.classList.add('hot');
@@ -2108,7 +2153,7 @@ function aiTurn(){
  S.busy=true;aiWatch=0;oppG.pose.tilt=.16;renderAll();
  later(()=>{if(!S||S.over)return;
   const plays=Math.random()<iq?(Math.random()<iq*.6?2:1):0;
-  for(let k=0;k<plays;k++)aiPlayTrump(iq);
+  for(let k=0;k<plays;k++){if(!aiPlayTrump(iq))break;}
   syncCards();renderAll();
   later(()=>{if(!S||S.over)return;oppG.pose.tilt=0;
    const wantDraw=!S.e.stood&&!S.e.busted&&!S.e.drew&&aiDecide(cfg,iq)==='draw';
@@ -2136,7 +2181,7 @@ function aiDecide(cfg,iq){
  if(safe>=.62&&my<T2-2)return 'draw';
  return 'stand';}
 function aiPlayTrump(iq){
- const s=S.e;if(s.blocked||!s.trumps.length||activeCount('e')>=MAXACTIVE)return false;
+ const s=S.e;if(s.blocked||trumpLocked||!s.trumps.length||activeCount('e')>=MAXACTIVE)return false;
  const my=tot('e'),ft=vis('p'),T2=S.target;
  const u=s.trumps.map((tr,i)=>({tr,i,t:T[tr.id]})).filter(o=>{
   if(o.tr.id.startsWith('card_')&&!S.deck.includes(+o.tr.id.split('_')[1]))return false;return true;});
@@ -2252,7 +2297,7 @@ function showRound(pt,et,pb,eb,w,dmg,loser,shielded){
  netPush();}
 function plural(n,a,b,c){const m=n%100;if(m>=11&&m<=14)return c;const k=n%10;return k===1?a:k>=2&&k<=4?b:c;}
 function finishSegment(){
- hideTurnBanner();S.over=true;renderAll();
+ hideTurnBanner();hideTrumpFlash();S.over=true;renderAll();
  const duel=S.mode==='duel',net=S.mode==='online',endless=S.mode==='endless';
  const local=S.view,playerWon=isDead(other(local))&&!isDead(local);
  SAVE.stats.matches++;
@@ -2290,7 +2335,7 @@ function finishSegment(){
    <button class="obtn" id="mmMenu">В МЕНЮ</button></div>`;
  $('#ovMatch').classList.add('on');sfx(playerWon?'win':'lose');
  if(next)$('#mmNext').onclick=()=>{
-  $('#ovMatch').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();
+  $('#ovMatch').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();hideTrumpFlash();
   S.oppIdx++;S.over=false;
   const keep=S.p.trumps.slice(),f=S.p.fingers,sh=S.p.shock,cut=S.p.cut;
   S.e=mkSide();S.p.cards=[];S.p.stood=false;S.p.busted=false;S.p.drew=false;S.p.trumps=keep;S.p.armorUsed=false;S.p.used=[];
@@ -2300,7 +2345,7 @@ function finishSegment(){
   rebuildScene();nextRound();};
  const ag=$('#mmAgain');if(ag)ag.onclick=()=>{$('#ovMatch').classList.remove('on');
   newMatch(S.mode,S.stake,S.mode==='classic'?S.oppIdx:0,null);};
- $('#mmMenu').onclick=()=>{$('#ovMatch').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();
+ $('#mmMenu').onclick=()=>{$('#ovMatch').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();hideTrumpFlash();
   netClose();S=null;goto('menu');};
  netPush();}
 function grantPerk(){
@@ -2392,10 +2437,11 @@ function netRecv(o){
   if(!d.ovRound)$('#ovRound').classList.remove('on');
   if(d.ovMatch&&guestOv.m!==d.ovMatch){guestOv.m=d.ovMatch;
    $('#obMatch').innerHTML=d.ovMatch;$('#ovMatch').classList.add('on');
-   const mm=$('#mmMenu');if(mm)mm.onclick=()=>{$('#ovMatch').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();netClose();S=null;goto('menu');};
+   const mm=$('#mmMenu');if(mm)mm.onclick=()=>{$('#ovMatch').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();hideTrumpFlash();netClose();S=null;goto('menu');};
    const nx=$('#mmNext');if(nx)nx.remove();const ag=$('#mmAgain');if(ag)ag.remove();}
   if(!d.ovMatch)$('#ovMatch').classList.remove('on');
   return;}
+ if(o.t==='tf'&&S){showTrumpFlash(o.id,o.sd);return;}
  if(o.t==='deny'&&S&&S.net==='guest'){toast('r','НЕЛЬЗЯ',o.msg||'действие отклонено');renderAll();return;}
  if(o.t==='act'&&S&&S.net==='host'){
   if(S.turn!=='e'||S.over||S.busy||paused||revealing||revealQueue.length){
@@ -2410,6 +2456,7 @@ function netRecv(o){
    const i=o.i|0;const tr=S.e.trumps[i];
    if(!tr){netSend({t:'deny',msg:'Козырь не найден'});return;}
    if(S.e.blocked){netSend({t:'deny',msg:'Козыри заблокированы'});return;}
+   if(trumpLocked){netSend({t:'deny',msg:'Подожди окно козыря'});return;}
    if(activeCount('e')>=MAXACTIVE){netSend({t:'deny',msg:'На столе пять постоянных'});return;}
    doTrump('e',i);return;}
   return;}
@@ -2417,7 +2464,7 @@ function netRecv(o){
 function netClose(){try{if(NET.dc)NET.dc.close();}catch(e){}
  try{if(NET.pc)NET.pc.close();}catch(e){}try{if(NET.bc)NET.bc.close();}catch(e){}
  NET.pc=null;NET.dc=null;NET.bc=null;NET.open=false;NET.role=null;NET.local=false;NET.peerUnlocked=null;
- guestOv={r:null,m:null};netFirstState=true;hideTurnBanner();}
+ guestOv={r:null,m:null};netFirstState=true;hideTurnBanner();hideTrumpFlash();}
 function copyTxt(txt,btn){const done=()=>{const o=btn.textContent;btn.textContent='СКОПИРОВАНО';later(()=>btn.textContent=o,1400);};
  const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
   try{document.execCommand('copy');done();}catch(e){}ta.remove();};
@@ -2451,7 +2498,7 @@ function syncControls(){
  const act=canAct(),draw=canDraw(),me=S[S.view];
  $('#bDraw').disabled=!draw;
  $('#bStand').disabled=!act;
- $('#bTrump').disabled=!act||activeCount(S.view)>=MAXACTIVE||me.blocked;
+ $('#bTrump').disabled=!act||trumpLocked||activeCount(S.view)>=MAXACTIVE||me.blocked;
  $('#bStand').classList.toggle('force',act&&!draw);
  $('#hDraw').textContent=me.stood?'вы воздержались':me.drew?'карта уже вытянута':(draw?'одна карта за ход':'тянуть нельзя');
  $('#hStand').textContent=me.stood?'воздержаться снова':'воздержаться';
@@ -2462,7 +2509,9 @@ function syncControls(){
  if(S.over||passing){tf.style.display='none';st.textContent='';}
  else if(revealing||revealQueue.length){tf.style.display='';tf.textContent='РАЗДАЧА КОЗЫРЕЙ';tf.className='';st.textContent='каждый козырь отдельно';}
  else{tf.style.display='';const mine=myTurn();
-  if(act&&me.stood){tf.textContent='ВАШ ХОД';tf.className='';
+  if(trumpLocked&&mine){tf.textContent='ВАШ ХОД';tf.className='';
+   st.textContent='козырь показан столу · следующий через мгновение';}
+  else if(act&&me.stood){tf.textContent='ВАШ ХОД';tf.className='';
    st.textContent='вы воздержались · козыри или воздержаться снова';}
   else if(act&&!draw){tf.textContent='ВАШ ХОД';tf.className='';
    st.textContent='тянуть нельзя · воздержитесь или играйте козырь';}
@@ -2507,7 +2556,7 @@ function renderDrawer(){
  $('#dHint').textContent=s.blocked?'КОЗЫРИ ЗАБЛОКИРОВАННЫЕ':`постоянных на столе ${activeCount(me)}/${MAXACTIVE} · в руке ${s.trumps.length}/${MAXINV}`;
  if(!s.trumps.length){b.innerHTML='<div class="empty">Инвентарь пуст. Тяните карты — козыри приходят сами.</div>';return;}
  b.innerHTML='';
- s.trumps.forEach((tr,i)=>{const t=T[tr.id],ok=!s.blocked&&activeCount(me)<MAXACTIVE;
+ s.trumps.forEach((tr,i)=>{const t=T[tr.id],ok=!s.blocked&&!trumpLocked&&activeCount(me)<MAXACTIVE;
   const el=document.createElement('button');
   el.className='tcard'+(ok?'':' dis')+(t.tier===3?' t3':'');
   el.innerHTML=`<div class="pz">${t.persist?'◆':'·'}</div><div class="g">${t.glyph}</div>
@@ -2543,7 +2592,7 @@ function closeTablePanel(){$('#ovTable').classList.remove('on');renderAll();}
 function goto(id){
  $$('.scr').forEach(s=>s.classList.toggle('on',s.id===id));
  $('#hud').classList.toggle('on',id==='game');
- if(id!=='game'){closeDrawer();hideTurnBanner();}
+ if(id!=='game'){closeDrawer();hideTurnBanner();hideTrumpFlash();}
  camState.tMenu=id==='game'?0:1;cur=id;
  if(id==='game')attClear();else if(!ATT.cards.length&&ATT.sweep<=0)attReset();
  if(AU.ctx&&SAVE.set.music)musicSet(id==='game'?'game':'menu');
@@ -2684,10 +2733,10 @@ $('#pbOk').onclick=()=>{$('#ovProbe').classList.remove('on');renderAll();};
 $('#hoGo').onclick=()=>{$('#handoff').classList.remove('on');if(S)S.busy=false;syncCards();renderAll();};
 function resetConfirm(){
  $('#cfNo').onclick=()=>{$('#ovConfirm').classList.remove('on');renderAll();};
- $('#cfYes').onclick=()=>{$('#ovConfirm').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();netClose();S=null;goto('menu');};}
+ $('#cfYes').onclick=()=>{$('#ovConfirm').classList.remove('on');clearTimers();resetReveals();hideTurnBanner();hideTrumpFlash();netClose();S=null;goto('menu');};}
 $('#bMenu').onclick=()=>{
  if(S&&!S.over){$('#cfT').textContent='Партия будет потеряна. Коллекция сохранится.';resetConfirm();$('#ovConfirm').classList.add('on');}
- else{clearTimers();resetReveals();hideTurnBanner();netClose();S=null;goto('menu');}};
+ else{clearTimers();resetReveals();hideTurnBanner();hideTrumpFlash();netClose();S=null;goto('menu');}};
 $('#bSpeed').onclick=()=>{const a=[1,1.6,2.4];SAVE.set.speed=a[(a.indexOf(SAVE.set.speed)+1)%3];save();
  $('#bSpeed').textContent=SAVE.set.speed+'×';toast('','СКОРОСТЬ',SAVE.set.speed+'×');};
 function toggleMute(){
