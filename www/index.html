@@ -197,7 +197,6 @@ html[data-cmp="1"] .mi .crt-shell{width:min(408px,96%)}
 #turnPass.on .tp-bar u{animation:tpRun var(--tpdur,1780ms) linear forwards}
 @keyframes tpRun{from{width:0}to{width:100%}}
 
-/* ══ ВСПЫШКА СЫГРАННОГО КОЗЫРЯ ══ */
 #trumpFlash{position:absolute;inset:0;z-index:47;display:none;place-items:center;pointer-events:none}
 #trumpFlash.on{display:grid}
 .tfi{display:flex;flex-direction:column;align-items:center;gap:8px;animation:tfF var(--tfd,1020ms) linear forwards}
@@ -706,7 +705,7 @@ html[data-short="1"] .tfcard canvas{width:min(110px,20vw)}
       <div class="hr"></div><b>КОНЕЦ РАУНДА</b>
       <div class="key">Раунд заканчивается <b>только когда оба воздержались подряд</b> и после этого никто не сыграл козырь. Любой сыгранный козырь снимает воздержание с обоих и открывает раунд заново. О переборе соперника никто не сообщает.</div>
       <div class="hr"></div><b>ПОКАЗ СЫГРАННОГО КОЗЫРЯ</b>
-      <div class="key">Когда кто-либо играет козырь, на <b>обоих</b> экранах на 1 секунду и 20 миллисекунд всплывает карточка этого козыря с его описанием и именем сыгравшего. Всё это время следующий козырь сыграть нельзя — не больше одного козыря в 1.02 секунды.</div>
+      <div class="key">Когда кто-то играет козырь, карточка этого козыря с описанием на 1 секунду и 20 миллисекунд всплывает <b>только у соперника</b> — тот, кто сыграл, и так видит свой козырь в инвентаре. В дуэли за одним экраном карточка показывается всегда, потому что экран общий. Всё это время следующий козырь сыграть нельзя: не больше одного козыря в 1.02 секунды у каждого.</div>
       <div class="hr"></div><b>СЧЁТ</b>
       <div class="key">На экране только две плашки: <b>ваша сумма</b> и <b>? + сумма открытых карт противника</b>. Никаких всплывающих сообщений о ходе и счёте нет. Полные суммы открываются лишь при вскрытии в конце раунда.</div>
       <div class="hr"></div><b>КТО ПЛАТИТ</b><ul><li>Перебрал — проиграл.</li><li>Перебрали оба — побеждает тот, чья сумма ближе к 21.</li><li>Равные суммы — ничья, никого не пытают.</li></ul>
@@ -1859,23 +1858,31 @@ function resetReveals(){
  $('#reveal').classList.remove('on');$('#rvBar').classList.remove('run');
  if(revealMesh){scene.remove(revealMesh);revealMesh.material[2].dispose();revealMesh=null;}}
 
-/* ═══ ВСПЫШКА СЫГРАННОГО КОЗЫРЯ ═══ */
+/* ═══ ВСПЫШКА СЫГРАННОГО КОЗЫРЯ: видна ТОЛЬКО сопернику сыгравшего ═══ */
+function trumpPlayable(sd){
+ if(!S)return false;
+ return !S[sd].blocked&&!trumpLocked&&activeCount(sd)<MAXACTIVE;}
 function showTrumpFlash(id,sd){
  if(!S||!T[id])return;
- const el=$('#trumpFlash');if(!el)return;
- const mine=sd===S.view;
- const nm=(S.mode==='duel'||S.mode==='online')?S[sd].name:(mine?'ВЫ':'ПРОТИВНИК');
- const who=$('#tfWho');
- who.textContent=nm+' СЫГРАЛ КОЗЫРЬ';
- who.classList.toggle('foe',!mine);
- const card=$('#tfCard');card.innerHTML='';
- card.appendChild(trumpTexture(id).image);
- el.classList.remove('on');void el.offsetWidth;
- el.style.setProperty('--tfd',TRUMP_FLASH+'ms');
- el.classList.add('on');
  trumpLocked=true;
  cancelLater(trumpFlashTimer);
  trumpFlashTimer=later(hideTrumpFlash,TRUMP_FLASH);
+ const showIt=S.mode==='duel'||sd!==S.view;
+ if(showIt){
+  const el=$('#trumpFlash');
+  if(el){
+   const mine=sd===S.view;
+   const nm=(S.mode==='duel'||S.mode==='online')?S[sd].name:(mine?'ВЫ':'ПРОТИВНИК');
+   const who=$('#tfWho');
+   who.textContent=nm+' СЫГРАЛ КОЗЫРЬ';
+   who.classList.toggle('foe',!mine);
+   const card=$('#tfCard');card.innerHTML='';
+   card.appendChild(trumpTexture(id).image);
+   el.classList.remove('on');void el.offsetWidth;
+   el.style.setProperty('--tfd',TRUMP_FLASH+'ms');
+   el.classList.add('on');
+  }
+ }
  syncControls();}
 function hideTrumpFlash(){
  trumpLocked=false;trumpFlashTimer=null;
@@ -2504,6 +2511,10 @@ function syncControls(){
  $('#hStand').textContent=me.stood?'воздержаться снова':'воздержаться';
  $('#bTN').textContent=me.trumps.length;
  $('#hUsed').textContent=activeCount(S.view)+'/'+MAXACTIVE;
+ if($('#drawer').classList.contains('on')){
+  const okNow=trumpPlayable(S.view);
+  $$('#dBody .tcard').forEach(el=>el.classList.toggle('dis',!okNow));
+ }
  const tf=$('#turn'),st=$('#subturn');
  const passing=$('#turnPass').classList.contains('on');
  if(S.over||passing){tf.style.display='none';st.textContent='';}
@@ -2556,12 +2567,13 @@ function renderDrawer(){
  $('#dHint').textContent=s.blocked?'КОЗЫРИ ЗАБЛОКИРОВАННЫЕ':`постоянных на столе ${activeCount(me)}/${MAXACTIVE} · в руке ${s.trumps.length}/${MAXINV}`;
  if(!s.trumps.length){b.innerHTML='<div class="empty">Инвентарь пуст. Тяните карты — козыри приходят сами.</div>';return;}
  b.innerHTML='';
- s.trumps.forEach((tr,i)=>{const t=T[tr.id],ok=!s.blocked&&!trumpLocked&&activeCount(me)<MAXACTIVE;
+ const ok=trumpPlayable(me);
+ s.trumps.forEach((tr,i)=>{const t=T[tr.id];
   const el=document.createElement('button');
   el.className='tcard'+(ok?'':' dis')+(t.tier===3?' t3':'');
   el.innerHTML=`<div class="pz">${t.persist?'◆':'·'}</div><div class="g">${t.glyph}</div>
    <div class="n">${t.name}</div><div class="d">${t.desc}</div><div class="t">${CATN[t.cat]} · ${'★'.repeat(t.tier)}</div>`;
-  el.onclick=()=>{if(!ok){sfx('burn');return;}
+  el.onclick=()=>{if(!trumpPlayable(me)){sfx('burn');return;}
    if(S.net==='guest')netSend({t:'act',a:'trump',i});
    else if(doTrump(me,i)){renderDrawer();if(!S[me].trumps.length)closeDrawer();}};
   b.appendChild(el);});}
